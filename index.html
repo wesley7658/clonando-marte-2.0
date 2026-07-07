@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🛹 Zark - Alien Skateboarder</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-tap-highlight-color:transparent; }
+html, body { width:100%; height:100%; overflow:hidden; font-family:'Segoe UI',Arial,sans-serif; background:#050814; color:#fff; }
+canvas { display:block; position:fixed; inset:0; z-index:1; }
+
+.screen {
+    position:fixed; inset:0;
+    background:radial-gradient(ellipse at center, rgba(20,10,40,0.97) 0%, rgba(5,8,20,0.99) 100%);
+    display:flex; justify-content:center; align-items:center;
+    z-index:100; backdrop-filter:blur(10px);
+    overflow-y:auto;
+}
+.screen.hidden { display:none !important; }
+
+.container {
+    width:94%; max-width:720px; max-height:94vh;
+    overflow-y:auto; padding:20px;
+    background:linear-gradient(145deg,#1a0f3a 0%,#0a0520 100%);
+    border-radius:24px;
+    box-shadow:0 0 80px rgba(138,43,226,0.3), inset 0 0 0 2px rgba(138,43,226,0.3);
+    margin:10px 0;
+}
+.container::-webkit-scrollbar { width:6px; }
+.container::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#8a2be2,#00e5ff); border-radius:3px; }
+
+.title-main {
+    font-size:42px; font-weight:900; text-align:center; margin-bottom:4px;
+    background:linear-gradient(45deg,#00ff88 0%,#00e5ff 50%,#8a2be2 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    letter-spacing:3px;
+    filter:drop-shadow(0 0 20px rgba(0,255,136,0.5));
+}
+.subtitle { text-align:center; color:#00ff88; font-size:13px; margin-bottom:15px; letter-spacing:4px; font-weight:bold; }
+.section-title {
+    font-size:18px; font-weight:bold; color:#00e5ff;
+    margin:15px 0 10px; padding-bottom:6px;
+    border-bottom:2px solid rgba(0,229,255,0.3);
+    display:flex; align-items:center; gap:8px;
+}
+
+.topbar {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 14px; margin-bottom:15px;
+    background:rgba(0,0,0,0.4); border-radius:14px;
+    border:1px solid rgba(138,43,226,0.3);
+    flex-wrap:wrap; gap:8px;
+}
+.player-level {
+    background:linear-gradient(135deg,#ffd700,#ff6b9d);
+    color:#0a0520; font-weight:bold;
+    padding:6px 12px; border-radius:10px; font-size:13px;
+}
+.coin-badge {
+    background:rgba(255,215,0,0.15);
+    border:2px solid #ffd700;
+    padding:6px 14px; border-radius:20px;
+    font-weight:bold; color:#ffd700; font-size:14px;
+}
+.token-badge {
+    background:rgba(233,30,99,0.15);
+    border:2px solid #e91e63;
+    padding:6px 14px; border-radius:20px;
+    font-weight:bold; color:#e91e63; font-size:14px;
+}
+
+.btn {
+    width:100%; padding:14px; margin-top:10px;
+    font-size:16px; font-weight:bold; cursor:pointer;
+    border:none; border-radius:12px;
+    background:linear-gradient(135deg,#00e5ff 0%,#00b8d4 100%);
+    color:#0a0520; transition:all 0.2s;
+    box-shadow:0 4px 15px rgba(0,229,255,0.3);
+}
+.btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,229,255,0.5); }
+.btn:active { transform:translateY(0); }
+.btn.secondary { background:linear-gradient(135deg,#455a64 0%,#263238 100%); color:#fff; }
+.btn.danger { background:linear-gradient(135deg,#ff5252 0%,#d32f2f 100%); color:#fff; }
+.btn.gold { background:linear-gradient(135deg,#ffd700 0%,#ff8f00 100%); color:#0a0520; }
+.btn.purple { background:linear-gradient(135deg,#8a2be2 0%,#5f1ead 100%); color:#fff; }
+.btn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+
+.hub-grid {
+    display:grid; grid-template-columns:repeat(2, 1fr);
+    gap:12px; margin:15px 0;
+}
+.hub-card {
+    background:linear-gradient(135deg,rgba(138,43,226,0.15),rgba(0,229,255,0.05));
+    border:2px solid rgba(138,43,226,0.4);
+    border-radius:16px; padding:20px 14px;
+    cursor:pointer; transition:all 0.2s;
+    text-align:center; position:relative; overflow:hidden;
+}
+.hub-card:hover { transform:translateY(-3px); border-color:#00e5ff; box-shadow:0 8px 25px rgba(0,229,255,0.3); }
+.hub-card-icon { font-size:48px; margin-bottom:8px; }
+.hub-card-title { font-size:15px; font-weight:bold; color:#fff; margin-bottom:4px; }
+.hub-card-desc { font-size:11px; color:#80deea; }
+
+.play-card {
+    grid-column:span 2;
+    background:linear-gradient(135deg,#00ff88 0%,#00e5ff 50%,#8a2be2 100%);
+    border:3px solid #00ff88;
+    padding:25px;
+    box-shadow:0 0 40px rgba(0,255,136,0.4);
+}
+.play-card:hover { box-shadow:0 0 60px rgba(0,255,136,0.6); }
+.play-card .hub-card-title { font-size:24px; color:#0a0520; }
+.play-card .hub-card-icon { font-size:60px; }
+.play-card .hub-card-desc { color:#0a0520; font-weight:bold; }
+
+.shop-grid {
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));
+    gap:10px; margin:12px 0;
+}
+.shop-item {
+    background:rgba(138,43,226,0.08);
+    border:2px solid rgba(138,43,226,0.3);
+    border-radius:12px; padding:12px;
+    cursor:pointer; transition:all 0.2s;
+    text-align:center; position:relative;
+}
+.shop-item:hover { border-color:#00e5ff; transform:translateY(-2px); }
+.shop-item.owned { border-color:#00ff88; background:rgba(0,255,136,0.08); }
+.shop-item.equipped { border-color:#ffd700; background:rgba(255,215,0,0.12); box-shadow:0 0 15px rgba(255,215,0,0.3); }
+.item-icon { font-size:36px; margin:4px 0; }
+.item-name { font-size:12px; font-weight:bold; color:#fff; margin:3px 0; }
+.item-desc { font-size:10px; color:#80deea; min-height:22px; }
+.item-price { font-size:12px; color:#ffd700; font-weight:bold; margin-top:5px; }
+.item-level {
+    position:absolute; top:-6px; right:-6px;
+    background:linear-gradient(135deg,#00e5ff,#00b8d4);
+    color:#0a0520; width:24px; height:24px; border-radius:50%;
+    font-size:11px; font-weight:bold;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid #0a0520;
+}
+
+.gadget-slots {
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:12px; margin:15px 0;
+}
+.gadget-slot {
+    background:rgba(0,0,0,0.4);
+    border:2px dashed rgba(138,43,226,0.5);
+    border-radius:14px; padding:15px;
+    text-align:center; min-height:100px;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    cursor:pointer; transition:all 0.2s;
+}
+.gadget-slot:hover { border-color:#00e5ff; background:rgba(0,229,255,0.05); }
+.gadget-slot.filled { border-style:solid; border-color:#ffd700; background:rgba(255,215,0,0.08); }
+
+.mission {
+    background:rgba(138,43,226,0.08);
+    border:2px solid rgba(138,43,226,0.3);
+    border-radius:12px; padding:12px; margin:8px 0;
+}
+.mission.completed { border-color:#00ff88; background:rgba(0,255,136,0.1); }
+.mission.claimed { opacity:0.6; }
+.mission-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.mission-title { font-size:13px; color:#fff; font-weight:bold; }
+.mission-reward { font-size:12px; color:#ffd700; font-weight:bold; }
+.progress-bar {
+    height:10px; background:rgba(0,0,0,0.4); border-radius:5px; overflow:hidden; margin-top:6px;
+}
+.progress-fill {
+    height:100%; background:linear-gradient(90deg,#00e5ff,#8a2be2);
+    transition:width 0.3s;
+}
+.mission.completed .progress-fill { background:linear-gradient(90deg,#00ff88,#00e5ff); }
+
+.xp-bar-container {
+    background:rgba(0,0,0,0.4);
+    border:1px solid rgba(138,43,226,0.3);
+    border-radius:10px; padding:8px 12px; margin:10px 0;
+}
+.xp-bar-label { display:flex; justify-content:space-between; font-size:12px; color:#80deea; margin-bottom:4px; }
+.xp-bar { height:8px; background:rgba(0,0,0,0.4); border-radius:4px; overflow:hidden; }
+.xp-fill {
+    height:100%; background:linear-gradient(90deg,#ffd700,#ff6b9d,#8a2be2);
+    transition:width 0.5s;
+}
+
+#hud {
+    position:fixed; top:0; left:0; right:0;
+    padding:12px 16px;
+    display:flex; justify-content:space-between; align-items:flex-start;
+    z-index:50; pointer-events:none;
+}
+.hud-left, .hud-right {
+    background:rgba(10,5,32,0.7);
+    backdrop-filter:blur(10px);
+    padding:8px 14px; border-radius:12px;
+    border:1px solid rgba(0,255,136,0.3);
+    font-weight:bold;
+}
+.hud-distance {
+    font-size:22px; color:#00ff88;
+    text-shadow:0 0 10px rgba(0,255,136,0.6);
+    font-variant-numeric:tabular-nums;
+}
+.hud-distance small { font-size:12px; color:#80deea; margin-left:2px; }
+.hud-coins {
+    font-size:18px; color:#ffd700;
+    text-shadow:0 0 10px rgba(255,215,0,0.6);
+    font-variant-numeric:tabular-nums;
+}
+#pauseBtn {
+    position:fixed; top:12px; left:50%;
+    transform:translateX(-50%);
+    width:44px; height:44px; padding:0;
+    background:rgba(10,5,32,0.7);
+    backdrop-filter:blur(10px);
+    border:2px solid #00ff88;
+    border-radius:50%; cursor:pointer;
+    font-size:20px; z-index:60;
+    pointer-events:all;
+}
+#powerupIndicator {
+    position:fixed; top:70px; left:50%;
+    transform:translateX(-50%);
+    padding:6px 14px; border-radius:20px;
+    background:rgba(138,43,226,0.3);
+    border:2px solid #8a2be2;
+    color:#fff; font-weight:bold; font-size:12px;
+    backdrop-filter:blur(5px);
+    z-index:50;
+    text-shadow:0 0 10px rgba(138,43,226,0.8);
+}
+#transformIndicator {
+    position:fixed; bottom:20px; left:50%;
+    transform:translateX(-50%);
+    padding:8px 18px; border-radius:20px;
+    background:linear-gradient(135deg,rgba(0,255,136,0.3),rgba(138,43,226,0.3));
+    border:2px solid #00ff88;
+    color:#fff; font-weight:bold; font-size:14px;
+    z-index:50;
+    text-shadow:0 0 10px rgba(0,255,136,0.8);
+    animation:pulse 1s infinite;
+}
+@keyframes pulse {
+    0%,100% { box-shadow:0 0 10px rgba(0,255,136,0.5); }
+    50% { box-shadow:0 0 25px rgba(0,255,136,0.8); }
+}
+
+.slot-machine {
+    background:linear-gradient(145deg,#2a0a4a,#1a0520);
+    border:4px solid #ffd700;
+    border-radius:20px; padding:20px;
+    margin:15px 0; text-align:center;
+    box-shadow:0 0 40px rgba(255,215,0,0.4), inset 0 0 30px rgba(0,0,0,0.5);
+}
+.slot-title {
+    font-size:26px; font-weight:900;
+    background:linear-gradient(45deg,#ffd700,#ff6b9d,#8a2be2);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:10px;
+}
+.slot-reels {
+    display:flex; justify-content:center; gap:10px;
+    background:rgba(0,0,0,0.6);
+    padding:15px; border-radius:12px;
+    margin:15px 0;
+    border:2px solid rgba(255,215,0,0.4);
+}
+.slot-reel {
+    width:80px; height:80px;
+    background:linear-gradient(180deg,#fff 0%,#e0e0e0 100%);
+    border:3px solid #ffd700;
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:48px;
+    overflow:hidden;
+    box-shadow:inset 0 0 15px rgba(0,0,0,0.3);
+    transition:transform 0.3s;
+}
+.slot-reel.spinning { animation:reelShake 0.1s infinite; }
+@keyframes reelShake {
+    0%,100% { transform:translateY(0); }
+    50% { transform:translateY(-3px); }
+}
+.slot-result {
+    font-size:18px; font-weight:bold;
+    color:#ffd700; margin:10px 0;
+    min-height:24px;
+    text-shadow:0 0 10px rgba(255,215,0,0.6);
+}
+
+.notification {
+    position:fixed; top:100px; left:50%;
+    transform:translateX(-50%);
+    padding:12px 24px; border-radius:12px;
+    background:rgba(0,255,136,0.95);
+    border:2px solid #00ff88;
+    color:#0a0520; font-weight:bold;
+    z-index:500;
+    animation:notifAnim 2.5s ease-out forwards;
+    backdrop-filter:blur(10px);
+}
+.notification.danger { background:rgba(244,67,54,0.95); border-color:#f44336; color:#fff; }
+.notification.gold { background:rgba(255,215,0,0.95); border-color:#ff8f00; color:#0a0520; }
+@keyframes notifAnim {
+    0% { opacity:0; transform:translate(-50%,-20px); }
+    15% { opacity:1; transform:translate(-50%,0); }
+    85% { opacity:1; transform:translate(-50%,0); }
+    100% { opacity:0; transform:translate(-50%,-20px); }
+}
+
+.combo {
+    position:fixed; top:40%; left:50%;
+    transform:translate(-50%,-50%);
+    font-size:48px; font-weight:900;
+    color:#00ff88;
+    text-shadow:0 0 20px rgba(0,255,136,0.8), 0 0 40px rgba(138,43,226,0.5);
+    pointer-events:none; opacity:0;
+    animation:comboAnim 1.2s ease-out;
+    z-index:40;
+}
+@keyframes comboAnim {
+    0% { opacity:0; transform:translate(-50%,-50%) scale(0.3); }
+    30% { opacity:1; transform:translate(-50%,-50%) scale(1.3); }
+    70% { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    100% { opacity:0; transform:translate(-50%,-50%) scale(0.9) translateY(-40px); }
+}
+
+.levelup {
+    position:fixed; top:30%; left:50%;
+    transform:translate(-50%,-50%);
+    font-size:56px; font-weight:900;
+    background:linear-gradient(45deg,#ffd700,#ff6b9d,#00ff88);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    text-shadow:0 0 40px rgba(255,215,0,0.8);
+    pointer-events:none; opacity:0;
+    animation:levelupAnim 2s ease-out;
+    z-index:45;
+}
+@keyframes levelupAnim {
+    0% { opacity:0; transform:translate(-50%,-50%) scale(0.3); }
+    20% { opacity:1; transform:translate(-50%,-50%) scale(1.4); }
+    80% { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    100% { opacity:0; transform:translate(-50%,-50%) scale(1.1) translateY(-60px); }
+}
+
+@media (max-width:480px) {
+    .title-main { font-size:30px; }
+    .hub-grid { grid-template-columns:1fr; }
+    .play-card { grid-column:span 1; }
+    .shop-grid { grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); }
+    .slot-reel { width:65px; height:65px; font-size:36px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+    <div class="hud-left">
+        <div class="hud-distance"><span id="distancia">0</span><small>m</small></div>
+    </div>
+    <div class="hud-right">
+        <div class="hud-coins">🪙 <span id="moedas">0</span></div>
+    </div>
+</div>
+<button id="pauseBtn" class="hidden" onclick="togglePause()">⏸️</button>
+<div id="powerupIndicator" class="hidden"></div>
+<div id="transformIndicator" class="hidden"></div>
+
+<!-- HUB -->
+<div id="screen-hub" class="screen">
+<div class="container">
+    <div class="title-main">🛹 ZARK</div>
+    <div class="subtitle">ALIEN SKATEBOARDER</div>
+    
+    <div class="topbar">
+        <div class="player-level">⭐ Nv <span id="playerLevel">1</span></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="token-badge">🎟️ <span id="tokenCount">0</span></div>
+            <div class="coin-badge">🪙 <span id="coinCount">0</span></div>
+        </div>
+    </div>
+    
+    <div class="xp-bar-container">
+        <div class="xp-bar-label">
+            <span>XP</span>
+            <span id="xpText">0 / 100</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="hub-grid">
+        <div class="hub-card play-card" onclick="showScreen('screen-play')">
+            <div class="hub-card-icon">🛹</div>
+            <div class="hub-card-title">DECOLAR!</div>
+            <div class="hub-card-desc">Iniciar missão espacial</div>
+        </div>
+        <div class="hub-card" onclick="showScreen('screen-stash')">
+            <div class="hub-card-icon">🏪</div>
+            <div class="hub-card-title">THE STASH</div>
+            <div class="hub-card-desc">Esconderijo</div>
+        </div>
+        <div class="hub-card" onclick="showScreen('screen-jetpacks')">
+            <div class="hub-card-icon">🔥</div>
+            <div class="hub-card-title">JETPACKS</div>
+            <div class="hub-card-desc">Propulsores</div>
+        </div>
+        <div class="hub-card" onclick="showScreen('screen-clothing')">
+            <div class="hub-card-icon">👕</div>
+            <div class="hub-card-title">ROUPAS</div>
+            <div class="hub-card-desc">Trajes e chapéus</div>
+        </div>
+        <div class="hub-card" onclick="showScreen('screen-gadgets')">
+            <div class="hub-card-icon">⚙️</div>
+            <div class="hub-card-title">BUGIGANGAS</div>
+            <div class="hub-card-desc">2 slots passivos</div>
+        </div>
+        <div class="hub-card" onclick="showScreen('screen-vehicles')">
+            <div class="hub-card-icon">🏍️</div>
+            <div class="hub-card-title">VEÍCULOS</div>
+            <div class="hub-card-desc">Upgrades</div>
+        </div>
+        <div class="hub-card" onclick="showScreen('screen-missions')">
+            <div class="hub-card-icon">🎯</div>
+            <div class="hub-card-title">MISSÕES</div>
+            <div class="hub-card-desc">Desafios ativos</div>
+        </div>
+    </div>
+
+    <div style="text-align:center; margin-top:15px; font-size:12px; color:#80deea;">
+        🏆 <span id="recorde">0</span> pts | 📏 <span id="recordeDist">0</span>m
+    </div>
+</div>
+</div>
+
+<!-- JOGAR -->
+<div id="screen-play" class="screen hidden">
+<div class="container">
+    <div class="section-title">🛹 Preparar Missão</div>
+    <input id="inpNome" placeholder="Nome do alien" maxlength="15" style="width:100%; padding:12px; margin:10px 0; font-size:16px; border:2px solid rgba(138,43,226,0.4); border-radius:10px; background:rgba(255,255,255,0.05); color:#fff; text-align:center;">
+    
+    <div class="section-title">🎨 Cor do Alien</div>
+    <div id="cores" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:10px 0;"></div>
+    
+    <div class="section-title">⚙️ Bugigangas Equipadas</div>
+    <div id="gadgetsEquipped" class="gadget-slots"></div>
+
+    <button class="btn gold" onclick="startGame()" style="font-size:20px; padding:18px;">🛹 DECOLAR!</button>
+    <button class="btn secondary" onclick="showScreen('screen-hub')">← Voltar</button>
+</div>
+</div>
+
+<!-- STASH -->
+<div id="screen-stash" class="screen hidden">
+<div class="container">
+    <div class="section-title">🏪 The Stash - Esconderijo</div>
+    <div class="shop-grid" id="stashGrid"></div>
+    <button class="btn secondary" onclick="showScreen('screen-hub')">← Voltar ao Hub</button>
+</div>
+</div>
+
+<!-- JETPACKS -->
+<div id="screen-jetpacks" class="screen hidden">
+<div class="container">
+    <div class="section-title">🔥 Jetpacks - Propulsores</div>
+    <div class="shop-grid" id="jetpacksGrid"></div>
+    <button class="btn secondary" onclick="showScreen('screen-hub')">← Voltar ao Hub</button>
+</div>
+</div>
+
+<!-- ROUPAS -->
+<div id="screen-clothing" class="screen hidden">
+<div class="container">
+    <div class="section-title">👕 Roupas e Chapéus</div>
+    <div class="shop-grid" id="clothingGrid"></div>
+    <button class="btn secondary" onclick="showScreen('screen-hub')">← Voltar ao Hub</button>
+</div>
+</div>
+
+<!-- BUGIGANGAS -->
+<div id="screen-gadgets" class="screen hidden">
+<div class="container">
+    <div class="section-title">⚙️ Slots de Bugigangas</div>
+    <div id="gadgetSlots" class="gadget-slots"></div>
+    <div class="section-title">🎒 Disponíveis</div>
+    <div class="shop-grid" id="gadgetsGrid"></div>
+    <button class="btn secondary" onclick="showScreen('screen-hub')">← Voltar ao Hub</button>
+</div>
+</div>
+
+<!-- VEÍCULOS -->
+<div id="screen-vehicles" class="screen hidden">
+<div class="container">
+    <div class="section-title">🏍️ Veículos e Upgrades</div>
+    <div class="shop-grid" id="vehiclesGrid"></div>
+    <button class="btn secondary" onclick="showScreen('screen-hub')">← Voltar ao Hub</button>
+</div>
+</div>
+
+<!-- MISSÕES -->
+<div id="screen-missions" class="screen hidden">
+<div class="container">
+    <div class="section-title">🎯 Missões Ativas</div>
+    <div id="missionsList"></div>
+    <button class="btn secondary" onclick="refreshMissions()">🔄 Renovar (100 🪙)</button>
+    <button class="btn secondary" onclick="showScreen('screen-hub')">← Voltar ao Hub</button>
+</div>
+</div>
+
+<!-- PAUSE -->
+<div id="screen-pause" class="screen hidden">
+<div class="container" style="max-width:400px;">
+    <div class="section-title" style="justify-content:center; border:none;">⏸️ PAUSADO</div>
+    <div id="pauseMissions" style="margin:15px 0;"></div>
+    <button class="btn" onclick="togglePause()">▶️ CONTINUAR</button>
+    <button class="btn secondary" onclick="restartGame()">🔄 REINICIAR</button>
+    <button class="btn danger" onclick="quitToHub()">🏠 MENU PRINCIPAL</button>
+</div>
+</div>
+
+<!-- GAME OVER -->
+<div id="screen-gameover" class="screen hidden">
+<div class="container">
+    <div class="section-title" style="justify-content:center; border:none;">💥 MISSÃO ENCERRADA</div>
+    
+    <div style="display:flex; justify-content:space-around; margin:15px 0; flex-wrap:wrap; gap:10px;">
+        <div style="text-align:center;">
+            <div style="font-size:11px; color:#80deea;">📏 Distância</div>
+            <div style="font-size:20px; color:#00ff88; font-weight:bold;" id="finalDistance">0m</div>
+        </div>
+        <div style="text-align:center;">
+            <div style="font-size:11px; color:#80deea;">🪙 Moedas</div>
+            <div style="font-size:20px; color:#ffd700; font-weight:bold;" id="finalCoins">0</div>
+        </div>
+        <div style="text-align:center;">
+            <div style="font-size:11px; color:#80deea;">🎟️ Fichas</div>
+            <div style="font-size:20px; color:#e91e63; font-weight:bold;" id="finalTokens">0</div>
+        </div>
+    </div>
+
+    <div id="slotMachineArea"></div>
+
+    <button class="btn gold" id="btnNextSummary" onclick="showMissionSummary()">🎯 Ver Missões →</button>
+</div>
+</div>
+
+<!-- RESUMO -->
+<div id="screen-summary" class="screen hidden">
+<div class="container">
+    <div class="section-title" style="justify-content:center; border:none;">🎯 Resumo de Missões</div>
+    <div id="summaryMissions"></div>
+    
+    <div class="xp-bar-container" style="margin:15px 0;">
+        <div class="xp-bar-label">
+            <span>⭐ Nível <span id="summaryLevel">1</span></span>
+            <span id="summaryXP">0 / 100</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="summaryXPFill" style="width:0%"></div></div>
+    </div>
+    
+    <div id="levelUpNotice" style="text-align:center; font-size:20px; color:#ffd700; margin:10px 0; display:none;">
+        🎉 LEVEL UP! 🎉
+    </div>
+
+    <button class="btn gold" onclick="backToHub()">🏠 Voltar ao Hub</button>
+</div>
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+// ============================================
+// CANVAS
+// ============================================
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+window.addEventListener("resize", resize);
+resize();
+
+// ============================================
+// CONFIG
+// ============================================
+const CONFIG = {
+    GRAVIDADE: 0.55,
+    FORCA_PROPULSOR: -0.9,
+    VELOCIDADE_MAX_DESCIDA: 12,
+    VELOCIDADE_MAX_SUBIDA: -10,
+    VELOCIDADE_BASE: 5,
+    VELOCIDADE_MAX: 14,
+    COMBO_TIMEOUT: 150,
+    PARTICLE_LIFE: 50
+};
+
+// ============================================
+// SAVE
+// ============================================
+const SAVE_KEY = "zarkSkate_v5";
+let save = {
+    coins: 0, tokens: 0, level: 1, xp: 0,
+    recorde: 0, recordeDist: 0, partidas: 0,
+    upgradeLevels: {},
+    ownedJetpacks: ["jp_classic"], jetpackEquipped: "jp_classic",
+    ownedClothing: ["cloth_default"], clothEquipped: "cloth_default", hatEquipped: null,
+    ownedGadgets: [], gadgetsEquipped: [null, null],
+    ownedVehicles: [], vehicleUpgrades: {},
+    missions: [],
+    corSel: "#00ff88", nome: "Zark"
+};
+
+function loadSave(){
+    const s = localStorage.getItem(SAVE_KEY);
+    if(s){ try { save = Object.assign(save, JSON.parse(s)); } catch(e){} }
+}
+function saveSave(){ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
+loadSave();
+
+// ============================================
+// CATÁLOGOS
+// ============================================
+const JETPACKS = {
+    jp_classic: { nome:"Clássico", icon:"🔥", desc:"Chamas tradicionais", preco:0, cor:"#ff6b35", cor2:"#ffab40", tipo:"fogo" },
+    jp_laser: { nome:"Laser", icon:"⚡", desc:"Raios de energia", preco:500, cor:"#00e5ff", cor2:"#2979ff", tipo:"laser" },
+    jp_rainbow: { nome:"Arco-Íris", icon:"🌈", desc:"Partículas coloridas", preco:800, cor:"#ff6b9d", cor2:"#ffd700", tipo:"rainbow" },
+    jp_bubble: { nome:"Bolhas", icon:"🫧", desc:"Bolhas flutuantes", preco:600, cor:"#80deea", cor2:"#b2ebf2", tipo:"bubble" },
+    jp_plasma: { nome:"Plasma", icon:"💜", desc:"Energia roxa", preco:1000, cor:"#aa96da", cor2:"#e040fb", tipo:"plasma" },
+    jp_nuclear: { nome:"Nuclear", icon:"☢️", desc:"Radiação verde", preco:1500, cor:"#76ff03", cor2:"#c6ff00", tipo:"nuclear" },
+    jp_ice: { nome:"Gelo", icon:"❄️", desc:"Cristais congelados", preco:1200, cor:"#e1f5fe", cor2:"#4fc3f7", tipo:"ice" }
+};
+
+const CLOTHING = {
+    cloth_default: { nome:"Traje Padrão", icon:"👽", desc:"O clássico verde", preco:0, tipo:"traje", cor:"#00ff88" },
+    cloth_red: { nome:"Marte", icon:"🔴", desc:"Vermelho marciano", preco:200, tipo:"traje", cor:"#ff4444" },
+    cloth_gold: { nome:"Dourado", icon:"👑", desc:"Para campeões", preco:500, tipo:"traje", cor:"#ffd700" },
+    cloth_neon: { nome:"Neon", icon:"💜", desc:"Brilha no escuro", preco:400, tipo:"traje", cor:"#aa96da" },
+    cloth_shadow: { nome:"Sombra", icon:"🌑", desc:"Furtivo", preco:450, tipo:"traje", cor:"#263238" },
+    cloth_cosmic: { nome:"Cósmico", icon:"🌌", desc:"Galáctico", preco:1000, tipo:"traje", cor:"#8a2be2" },
+    hat_cap: { nome:"Boné", icon:"🧢", desc:"Estiloso", preco:150, tipo:"chapeu" },
+    hat_top: { nome:"Cartola", icon:"🎩", desc:"Elegante", preco:300, tipo:"chapeu" },
+    hat_crown: { nome:"Coroa", icon:"👑", desc:"Real", preco:800, tipo:"chapeu" },
+    hat_helmet: { nome:"Capacete", icon:"⛑️", desc:"Protetor", preco:250, tipo:"chapeu" },
+    hat_alien: { nome:"Antenas", icon:"👽", desc:"Mais antenas!", preco:600, tipo:"chapeu" }
+};
+
+const GADGETS = {
+    gad_magnet: { nome:"Ímã Auto", icon:"🧲", desc:"Atrai moedas", preco:400 },
+    gad_shield: { nome:"Escudo Inicial", icon:"🛡️", desc:"+1 escudo", preco:500 },
+    gad_double: { nome:"Moedas 2x", icon:"💰", desc:"Dobra moedas", preco:800 },
+    gad_headstart: { nome:"Headstart", icon:"🚀", desc:"+100m iniciais", preco:600 },
+    gad_lucky: { nome:"Sortudo", icon:"🍀", desc:"+20% power-ups", preco:700 },
+    gad_score: { nome:"Score Boost", icon:"✨", desc:"+50% pontos", preco:900 },
+    gad_revive: { nome:"Quick Revive", icon:"💖", desc:"Revive 1x", preco:1000 },
+    gad_token: { nome:"Caça-Fichas", icon:"🎟️", desc:"+50% fichas", preco:1200 }
+};
+
+const VEHICLES = {
+    veh_hog: { nome:"Bad as Hog", icon:"🏍️", desc:"Ignora 1 colisão", preco:1000, habilidade:"ignora_colisao" },
+    veh_cuddles: { nome:"Mr. Cuddles", icon:"🐉", desc:"Destrói obstáculos", preco:1500, habilidade:"destruir" },
+    veh_bird: { nome:"Profit Bird", icon:"🦅", desc:"Ímã permanente", preco:1200, habilidade:"ima" },
+    veh_teleporter: { nome:"Teleporter", icon:"🌀", desc:"Teleporta obstáculos", preco:2000, habilidade:"teleporte" },
+    veh_mech: { nome:"Mech Suit", icon:"🤖", desc:"Armadura pesada", preco:2500, habilidade:"armadura" }
+};
+
+const STASH_UPGRADES = {
+    up_motor: { nome:"Motor Turbo", icon:"⚡", desc:"+5% velocidade máx/nv", preco:100, maxLevel:10 },
+    up_tanque: { nome:"Tanque", icon:"🛡️", desc:"+1 escudo inicial/nv", preco:150, maxLevel:5 },
+    up_iman: { nome:"Ímã Ampliado", icon:"🧲", desc:"+20% raio do ímã/nv", preco:120, maxLevel:8 },
+    up_valor: { nome:"Moeda Ouro", icon:"💰", desc:"+10% valor moedas/nv", preco:180, maxLevel:8 },
+    up_xp: { nome:"XP Boost", icon:"📚", desc:"+15% XP ganho/nv", preco:200, maxLevel:5 }
+};
+
+// ============================================
+// MISSIONS
+// ============================================
+const MISSION_TYPES = [
+    { tipo:"distancia", titulo:"Explorador", desc:"Percorra {target}m", target:[500,1000,2000,3000], reward:[50,100,200,300] },
+    { tipo:"moedas", titulo:"Colecionador", desc:"Colete {target} moedas", target:[20,50,100,200], reward:[60,120,250,500] },
+    { tipo:"desviar", titulo:"Piloto Ágil", desc:"Desvie de {target} obstáculos", target:[15,30,50,75], reward:[40,80,150,250] },
+    { tipo:"powerups", titulo:"Coletor", desc:"Colete {target} power-ups", target:[3,5,10,15], reward:[50,100,180,300] },
+    { tipo:"combo", titulo:"Combo Master", desc:"Alcance combo x{target}", target:[5,8,10,15], reward:[70,140,250,400] }
+];
+
+function generateMissions(){
+    save.missions = [];
+    const tipos = [...MISSION_TYPES].sort(()=>Math.random()-0.5).slice(0,3);
+    tipos.forEach(t=>{
+        const nivel = Math.floor(Math.random()*t.target.length);
+        save.missions.push({
+            tipo: t.tipo, titulo: t.titulo,
+            desc: t.desc.replace("{target}", t.target[nivel]),
+            target: t.target[nivel], reward: t.reward[nivel],
+            progress: 0, completed: false, claimed: false
+        });
+    });
+    saveSave();
+}
+if(save.missions.length === 0) generateMissions();
+
+function refreshMissions(){
+    if(save.coins < 100){ showNotification("Moedas insuficientes!", "danger"); return; }
+    save.coins -= 100;
+    generateMissions();
+    renderMissions();
+    updateHubStats();
+    showNotification("Missões renovadas!");
+}
+
+function updateMissionProgress(tipo, value){
+    save.missions.forEach(m=>{
+        if(m.tipo === tipo && !m.completed){
+            m.progress = Math.max(m.progress, value);
+            if(m.progress >= m.target) m.completed = true;
+        }
+    });
+    saveSave();
+}
+
+function claimMission(idx){
+    const m = save.missions[idx];
+    if(m && m.completed && !m.claimed){
+        m.claimed = true;
+        addCoins(m.reward);
+        addXP(m.reward);
+        saveSave();
+        renderMissions();
+        showNotification(`+${m.reward} 🪙 e +${m.reward} XP!`, "gold");
+    }
+}
+
+// ============================================
+// XP / LEVEL
+// ============================================
+function xpForLevel(level){ return 100 + (level-1) * 50; }
+function addXP(amount){
+    const boost = 1 + (save.upgradeLevels["up_xp"] || 0) * 0.15;
+    save.xp += Math.floor(amount * boost);
+    let leveledUp = false;
+    while(save.xp >= xpForLevel(save.level)){
+        save.xp -= xpForLevel(save.level);
+        save.level++;
+        leveledUp = true;
+    }
+    saveSave();
+    if(leveledUp) showLevelUp();
+    return leveledUp;
+}
+function addCoins(amount){ save.coins += amount; saveSave(); updateHubStats(); }
+function addTokens(amount){ save.tokens += amount; saveSave(); updateHubStats(); }
+
+// ============================================
+// UI HELPERS
+// ============================================
+function showScreen(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
+    const el = document.getElementById(id);
+    if(el) el.classList.remove("hidden");
+    
+    if(id === "screen-hub") updateHubStats();
+    if(id === "screen-play") renderPlayScreen();
+    if(id === "screen-stash") renderStash();
+    if(id === "screen-jetpacks") renderJetpacks();
+    if(id === "screen-clothing") renderClothing();
+    if(id === "screen-gadgets") renderGadgets();
+    if(id === "screen-vehicles") renderVehicles();
+    if(id === "screen-missions") renderMissions();
+}
+
+function updateHubStats(){
+    const elCoin = document.getElementById("coinCount");
+    const elToken = document.getElementById("tokenCount");
+    const elLevel = document.getElementById("playerLevel");
+    const elRecorde = document.getElementById("recorde");
+    const elRecordeDist = document.getElementById("recordeDist");
+    const elXpText = document.getElementById("xpText");
+    const elXpFill = document.getElementById("xpFill");
+    
+    if(elCoin) elCoin.textContent = save.coins;
+    if(elToken) elToken.textContent = save.tokens;
+    if(elLevel) elLevel.textContent = save.level;
+    if(elRecorde) elRecorde.textContent = save.recorde;
+    if(elRecordeDist) elRecordeDist.textContent = Math.floor(save.recordeDist);
+    
+    const xpNeeded = xpForLevel(save.level);
+    const pct = (save.xp / xpNeeded) * 100;
+    if(elXpText) elXpText.textContent = `${save.xp} / ${xpNeeded}`;
+    if(elXpFill) elXpFill.style.width = pct + "%";
+}
+
+function showNotification(text, type="success"){
+    const div = document.createElement("div");
+    div.className = "notification " + (type === "danger" ? "danger" : type === "gold" ? "gold" : "");
+    div.textContent = text;
+    document.body.appendChild(div);
+    setTimeout(()=>div.remove(), 2500);
+}
+
+function showCombo(combo){
+    const div = document.createElement("div");
+    div.className = "combo";
+    div.textContent = "COMBO x" + combo + "!";
+    document.body.appendChild(div);
+    setTimeout(()=>div.remove(), 1200);
+}
+
+function showLevelUp(){
+    const div = document.createElement("div");
+    div.className = "levelup";
+    div.textContent = "⭐ LEVEL " + save.level + "! ⭐";
+    document.body.appendChild(div);
+    setTimeout(()=>div.remove(), 2000);
+}
+
+// ============================================
+// RENDER SCREENS
+// ============================================
+function renderPlayScreen(){
+    const inp = document.getElementById("inpNome");
+    if(inp) inp.value = save.nome;
+    
+    const coresDiv = document.getElementById("cores");
+    if(!coresDiv) return;
+    coresDiv.innerHTML = "";
+    const cores = ["#00ff88","#ff4444","#ffd700","#aa96da","#00e5ff","#ff6b9d","#263238","#ff9800"];
+    cores.forEach(c=>{
+        const d = document.createElement("div");
+        d.style.cssText = `width:40px; height:40px; border-radius:50%; background:${c}; border:3px solid ${c === save.corSel ? '#ffd700' : 'rgba(255,255,255,0.3)'}; cursor:pointer; transition:all 0.2s;`;
+        d.onclick = ()=>{ save.corSel = c; saveSave(); renderPlayScreen(); };
+        coresDiv.appendChild(d);
+    });
+    
+    const gadDiv = document.getElementById("gadgetsEquipped");
+    if(!gadDiv) return;
+    gadDiv.innerHTML = "";
+    for(let i=0; i<2; i++){
+        const key = save.gadgetsEquipped[i];
+        const slot = document.createElement("div");
+        slot.className = "gadget-slot" + (key ? " filled" : "");
+        slot.innerHTML = key 
+            ? `<div style="font-size:11px; color:#80deea;">Slot ${i+1}</div><div style="font-size:36px; margin:5px 0;">${GADGETS[key].icon}</div><div style="font-size:12px; font-weight:bold;">${GADGETS[key].nome}</div>`
+            : `<div style="font-size:11px; color:#80deea;">Slot ${i+1}</div><div style="font-size:36px; margin:5px 0; opacity:0.3;">⚙️</div><div style="font-size:12px; color:#80deea;">Vazio</div>`;
+        slot.onclick = ()=>{
+            if(key){ save.gadgetsEquipped[i] = null; saveSave(); renderPlayScreen(); }
+            else showScreen("screen-gadgets");
+        };
+        gadDiv.appendChild(slot);
+    }
+}
+
+function renderStash(){
+    const grid = document.getElementById("stashGrid");
+    if(!grid) return;
+    grid.innerHTML = "";
+    Object.keys(STASH_UPGRADES).forEach(key=>{
+        const u = STASH_UPGRADES[key];
+        const level = save.upgradeLevels[key] || 0;
+        const maxed = level >= u.maxLevel;
+        const preco = u.preco * (level + 1);
+        const div = document.createElement("div");
+        div.className = "shop-item" + (maxed ? " owned" : "");
+        div.innerHTML = `
+            <div class="item-icon">${u.icon}</div>
+            <div class="item-name">${u.nome}</div>
+            <div class="item-desc">${u.desc}</div>
+            ${level > 0 ? `<div class="item-level">${level}</div>` : ""}
+            <div class="item-price">${maxed ? "✅ MAX" : preco + " 🪙"}</div>
+        `;
+        if(!maxed) div.onclick = ()=>{
+            if(save.coins >= preco){
+                save.coins -= preco;
+                save.upgradeLevels[key] = level + 1;
+                saveSave(); renderStash(); updateHubStats();
+                showNotification(`${u.nome} melhorado!`);
+            } else showNotification("Moedas insuficientes!", "danger");
+        };
+        grid.appendChild(div);
+    });
+}
+
+function renderJetpacks(){
+    const grid = document.getElementById("jetpacksGrid");
+    if(!grid) return;
+    grid.innerHTML = "";
+    Object.keys(JETPACKS).forEach(key=>{
+        const j = JETPACKS[key];
+        const owned = save.ownedJetpacks.includes(key);
+        const equipped = save.jetpackEquipped === key;
+        const div = document.createElement("div");
+        div.className = "shop-item" + (equipped ? " equipped" : owned ? " owned" : "");
+        div.innerHTML = `
+            <div class="item-icon">${j.icon}</div>
+            <div class="item-name">${j.nome}</div>
+            <div class="item-desc">${j.desc}</div>
+            <div class="item-price">${equipped ? "✅ EQUIPADO" : owned ? "🔧 Equipar" : j.preco + " 🪙"}</div>
+        `;
+        div.onclick = ()=>{
+            if(equipped) return;
+            if(owned){ save.jetpackEquipped = key; saveSave(); renderJetpacks(); showNotification("Jetpack equipado!"); }
+            else if(save.coins >= j.preco){
+                save.coins -= j.preco;
+                save.ownedJetpacks.push(key);
+                save.jetpackEquipped = key;
+                saveSave(); renderJetpacks(); updateHubStats();
+                showNotification("Jetpack comprado!");
+            } else showNotification("Moedas insuficientes!", "danger");
+        };
+        grid.appendChild(div);
+    });
+}
+
+function renderClothing(){
+    const grid = document.getElementById("clothingGrid");
+    if(!grid) return;
+    grid.innerHTML = "";
+    Object.keys(CLOTHING).forEach(key=>{
+        const c = CLOTHING[key];
+        const owned = save.ownedClothing.includes(key);
+        const isHat = c.tipo === "chapeu";
+        const equipped = isHat ? save.hatEquipped === key : save.clothEquipped === key;
+        const div = document.createElement("div");
+        div.className = "shop-item" + (equipped ? " equipped" : owned ? " owned" : "");
+        div.innerHTML = `
+            <div class="item-icon">${c.icon}</div>
+            <div class="item-name">${c.nome}</div>
+            <div class="item-desc">${c.desc}</div>
+            <div class="item-price">${equipped ? "✅ EQUIPADO" : owned ? "👕 Equipar" : c.preco + " 🪙"}</div>
+        `;
+        div.onclick = ()=>{
+            if(equipped){
+                if(isHat) save.hatEquipped = null;
+                else save.clothEquipped = "cloth_default";
+                saveSave(); renderClothing(); return;
+            }
+            if(owned){
+                if(isHat) save.hatEquipped = key;
+                else save.clothEquipped = key;
+                saveSave(); renderClothing(); showNotification("Equipado!");
+            } else if(save.coins >= c.preco){
+                save.coins -= c.preco;
+                save.ownedClothing.push(key);
+                if(isHat) save.hatEquipped = key;
+                else save.clothEquipped = key;
+                saveSave(); renderClothing(); updateHubStats();
+                showNotification("Comprado!");
+            } else showNotification("Moedas insuficientes!", "danger");
+        };
+        grid.appendChild(div);
+    });
+}
+
+function renderGadgets(){
+    const slotsDiv = document.getElementById("gadgetSlots");
+    if(slotsDiv){
+        slotsDiv.innerHTML = "";
+        for(let i=0; i<2; i++){
+            const key = save.gadgetsEquipped[i];
+            const slot = document.createElement("div");
+            slot.className = "gadget-slot" + (key ? " filled" : "");
+            slot.innerHTML = key 
+                ? `<div style="font-size:11px; color:#80deea;">Slot ${i+1}</div><div style="font-size:36px; margin:5px 0;">${GADGETS[key].icon}</div><div style="font-size:12px; font-weight:bold;">${GADGETS[key].nome}</div><div style="font-size:10px; color:#80deea; margin-top:4px;">Clique p/ remover</div>`
+                : `<div style="font-size:11px; color:#80deea;">Slot ${i+1}</div><div style="font-size:36px; margin:5px 0; opacity:0.3;">⚙️</div><div style="font-size:12px; color:#80deea;">Vazio</div>`;
+            slot.onclick = ()=>{
+                if(key){ save.gadgetsEquipped[i] = null; saveSave(); renderGadgets(); }
+            };
+            slotsDiv.appendChild(slot);
+        }
+    }
+    
+    const grid = document.getElementById("gadgetsGrid");
+    if(!grid) return;
+    grid.innerHTML = "";
+    Object.keys(GADGETS).forEach(key=>{
+        const g = GADGETS[key];
+        const owned = save.ownedGadgets.includes(key);
+        const equipped = save.gadgetsEquipped.includes(key);
+        const div = document.createElement("div");
+        div.className = "shop-item" + (equipped ? " equipped" : owned ? " owned" : "");
+        div.innerHTML = `
+            <div class="item-icon">${g.icon}</div>
+            <div class="item-name">${g.nome}</div>
+            <div class="item-desc">${g.desc}</div>
+            <div class="item-price">${equipped ? "✅ EQUIPADO" : owned ? "⚙️ Equipar" : g.preco + " 🪙"}</div>
+        `;
+        div.onclick = ()=>{
+            if(equipped){
+                const idx = save.gadgetsEquipped.indexOf(key);
+                save.gadgetsEquipped[idx] = null;
+                saveSave(); renderGadgets(); return;
+            }
+            if(owned){
+                const emptySlot = save.gadgetsEquipped.indexOf(null);
+                if(emptySlot === -1){ showNotification("Slots cheios!", "danger"); return; }
+                save.gadgetsEquipped[emptySlot] = key;
+                saveSave(); renderGadgets(); showNotification("Bugiganga equipada!");
+            } else if(save.coins >= g.preco){
+                save.coins -= g.preco;
+                save.ownedGadgets.push(key);
+                const emptySlot = save.gadgetsEquipped.indexOf(null);
+                if(emptySlot !== -1) save.gadgetsEquipped[emptySlot] = key;
+                saveSave(); renderGadgets(); updateHubStats();
+                showNotification("Bugiganga comprada!");
+            } else showNotification("Moedas insuficientes!", "danger");
+        };
+        grid.appendChild(div);
+    });
+}
+
+function renderVehicles(){
+    const grid = document.getElementById("vehiclesGrid");
+    if(!grid) return;
+    grid.innerHTML = "";
+    Object.keys(VEHICLES).forEach(key=>{
+        const v = VEHICLES[key];
+        const owned = save.ownedVehicles.includes(key);
+        const upLevel = save.vehicleUpgrades[key] || 0;
+        const div = document.createElement("div");
+        div.className = "shop-item" + (owned ? " owned" : "");
+        div.innerHTML = `
+            <div class="item-icon">${v.icon}</div>
+            <div class="item-name">${v.nome}</div>
+            <div class="item-desc">${v.desc}</div>
+            ${upLevel > 0 ? `<div class="item-level">+${upLevel}</div>` : ""}
+            <div class="item-price">${owned ? (upLevel < 5 ? "⬆️ Upgrade " + (200*(upLevel+1)) + " 🪙" : "✅ MAX") : v.preco + " 🪙"}</div>
+        `;
+        div.onclick = ()=>{
+            if(owned){
+                if(upLevel >= 5){ showNotification("Nível máximo!", "danger"); return; }
+                const preco = 200 * (upLevel+1);
+                if(save.coins >= preco){
+                    save.coins -= preco;
+                    save.vehicleUpgrades[key] = upLevel + 1;
+                    saveSave(); renderVehicles(); updateHubStats();
+                    showNotification(`${v.nome} melhorado!`);
+                } else showNotification("Moedas insuficientes!", "danger");
+            } else if(save.coins >= v.preco){
+                save.coins -= v.preco;
+                save.ownedVehicles.push(key);
+                saveSave(); renderVehicles(); updateHubStats();
+                showNotification("Veículo comprado!");
+            } else showNotification("Moedas insuficientes!", "danger");
+        };
+        grid.appendChild(div);
+    });
+}
+
+function renderMissions(){
+    const lista = document.getElementById("missionsList");
+    if(!lista) return;
+    lista.innerHTML = "";
+    save.missions.forEach((m, i)=>{
+        const pct = Math.min(100, (m.progress/m.target)*100);
+        const div = document.createElement("div");
+        div.className = "mission" + (m.completed ? " completed" : "") + (m.claimed ? " claimed" : "");
+        div.innerHTML = `
+            <div class="mission-header">
+                <div class="mission-title">${m.completed ? "✅" : "🎯"} ${m.titulo}</div>
+                <div class="mission-reward">${m.reward} 🪙</div>
+            </div>
+            <div style="font-size:12px; color:#80deea;">${m.desc}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div style="font-size:11px; color:#80deea; margin-top:4px; display:flex; justify-content:space-between;">
+                <span>${Math.floor(m.progress)} / ${m.target}</span>
+                ${m.completed && !m.claimed ? `<span style="color:#ffd700; cursor:pointer; font-weight:bold;" onclick="claimMission(${i})">🎁 Resgatar</span>` : ""}
+                ${m.claimed ? `<span style="color:#00ff88;">✅ Resgatado</span>` : ""}
+            </div>
+        `;
+        lista.appendChild(div);
+    });
+}
+
+// ============================================
+// ESTADO DO JOGO
+// ============================================
+let estado = "menu";
+let player = null;
+let obstaculos = [];
+let moedas = [];
+let particulas = [];
+let estrelas = [];
+let planetas = [];
+let pontos = 0;
+let moedasColetadas = 0;
+let distancia = 0;
+let velocidadeJogo = CONFIG.VELOCIDADE_BASE;
+let combo = 1;
+let comboTimer = 0;
+let maxCombo = 1;
+let powerAtivo = null;
+let powerTimer = 0;
+let transformacao = null;
+let transformTimer = 0;
+let paused = false;
+let frameCount = 0;
+let spawnTimer = 0;
+let difficultyLevel = 1;
+let screenShake = 0;
+let obstaclesDodged = 0;
+let powerupsCollected = 0;
+let tokensColetadas = 0;
+let shieldHP = 0;
+let scoreBoostTimer = 0;
+let vehicleCooldown = 0;
+let propulsorAtivo = false;
+
+// ============================================
+// BACKGROUND
+// ============================================
+function initBackground(){
+    estrelas = [];
+    for(let i=0; i<150; i++){
+        estrelas.push({
+            x: Math.random()*canvas.width,
+            y: Math.random()*canvas.height,
+            size: Math.random()*2+0.5,
+            speed: Math.random()*0.5+0.2,
+            brightness: Math.random(),
+            cor: Math.random() < 0.3 ? "#ff6b9d" : Math.random() < 0.5 ? "#00e5ff" : "#fff"
+        });
+    }
+    planetas = [];
+    for(let i=0; i<3; i++){
+        planetas.push({
+            x: Math.random()*canvas.width*2,
+            y: Math.random()*canvas.height*0.6,
+            size: Math.random()*40+20,
+            speed: Math.random()*0.2+0.05,
+            cor1: ["#ff6b9d","#8a2be2","#00e5ff"][i],
+            cor2: ["#ff4444","#5f1ead","#00b8d4"][i]
+        });
+    }
+}
+initBackground();
+
+// ============================================
+// CONTROLES
+// ============================================
+function ativarPropulsor(){ propulsorAtivo = true; }
+function desativarPropulsor(){ propulsorAtivo = false; }
+
+canvas.addEventListener("mousedown", e=>{ if(estado==="jogo") ativarPropulsor(); });
+canvas.addEventListener("mouseup", e=>desativarPropulsor());
+canvas.addEventListener("mouseleave", e=>desativarPropulsor());
+canvas.addEventListener("touchstart", e=>{ e.preventDefault(); if(estado==="jogo") ativarPropulsor(); }, {passive:false});
+canvas.addEventListener("touchend", e=>{ e.preventDefault(); desativarPropulsor(); }, {passive:false});
+canvas.addEventListener("touchcancel", e=>desativarPropulsor());
+
+window.addEventListener("keydown", e=>{
+    if(e.code === "Space" && estado === "jogo") ativarPropulsor();
+    if(e.key === "Escape" && estado === "jogo") togglePause();
+});
+window.addEventListener("keyup", e=>{
+    if(e.code === "Space") desativarPropulsor();
+});
+
+// ============================================
+// PARTÍCULAS
+// ============================================
+function criarParticulas(x, y, cor, quantidade=10){
+    for(let i=0; i<quantidade; i++){
+        particulas.push({
+            x, y,
+            vx: (Math.random()-0.5)*8,
+            vy: (Math.random()-0.5)*8,
+            size: Math.random()*4+2,
+            life: CONFIG.PARTICLE_LIFE,
+            cor
+        });
+    }
+}
+
+function atualizarParticulas(){
+    particulas.forEach(p=>{
+        p.x += p.vx; p.y += p.vy; p.vy += 0.2;
+        p.life--; p.size *= 0.95;
+    });
+    particulas = particulas.filter(p=>p.life>0 && p.size>0.5);
+}
+
+// ============================================
+// DESENHO DO ZARK
+// ============================================
+function desenharZark(x, y, cor, angulo, jetpack, chapeu, transformType){
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angulo);
+    
+    let scale = 1;
+    if(transformType === "robot") scale = 1.2;
+    else if(transformType === "dragon") scale = 1.3;
+    else if(transformType === "bird") scale = 1.1;
+    ctx.scale(scale, scale);
+    
+    if(transformType === "robot"){
+        const g = ctx.createLinearGradient(-20, -25, 20, 25);
+        g.addColorStop(0, "#b0bec5");
+        g.addColorStop(0.5, "#78909c");
+        g.addColorStop(1, "#455a64");
+        ctx.fillStyle = g;
+        ctx.fillRect(-20, -25, 40, 50);
+        ctx.strokeStyle = "#263238";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-20, -25, 40, 50);
+        
+        ctx.fillStyle = "#00e5ff";
+        ctx.shadowBlur = 10; ctx.shadowColor = "#00e5ff";
+        ctx.fillRect(-12, -15, 8, 8);
+        ctx.fillRect(4, -15, 8, 8);
+        ctx.shadowBlur = 0;
+        
+        ctx.strokeStyle = "#455a64";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -25); ctx.lineTo(0, -35);
+        ctx.stroke();
+        ctx.fillStyle = "#ff1744";
+        ctx.shadowBlur = 8; ctx.shadowColor = "#ff1744";
+        ctx.beginPath(); ctx.arc(0, -37, 3, 0, Math.PI*2); ctx.fill();
+        ctx.shadowBlur = 0;
+        
+        ctx.fillStyle = "#263238";
+        ctx.fillRect(-10, 0, 20, 12);
+        ctx.fillStyle = "#00ff88";
+        ctx.fillRect(-8, 2, 4, 3);
+        ctx.fillRect(-2, 2, 4, 3);
+        ctx.fillRect(4, 2, 4, 3);
+    } else if(transformType === "dragon"){
+        const g = ctx.createLinearGradient(-25, -20, 25, 20);
+        g.addColorStop(0, "#ff6b35");
+        g.addColorStop(1, "#d32f2f");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 25, 18, 0, 0, Math.PI*2);
+        ctx.fill();
+        
+        ctx.fillStyle = "#ff6b35";
+        ctx.beginPath();
+        ctx.ellipse(20, -10, 12, 10, 0, 0, Math.PI*2);
+        ctx.fill();
+        
+        ctx.fillStyle = "#ffd700";
+        ctx.shadowBlur = 8; ctx.shadowColor = "#ffd700";
+        ctx.beginPath(); ctx.arc(24, -12, 3, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#000";
+        ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.arc(24, -12, 1.5, 0, Math.PI*2); ctx.fill();
+        
+        ctx.fillStyle = "rgba(255,107,53,0.7)";
+        ctx.beginPath();
+        ctx.moveTo(-5, -15);
+        ctx.lineTo(-20, -30);
+        ctx.lineTo(-10, -10);
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.fillStyle = "#5d4037";
+        ctx.beginPath();
+        ctx.moveTo(15, -18); ctx.lineTo(18, -25); ctx.lineTo(20, -18);
+        ctx.fill();
+        
+        if(propulsorAtivo){
+            ctx.fillStyle = "#ff1744";
+            ctx.shadowBlur = 15; ctx.shadowColor = "#ff1744";
+            ctx.beginPath();
+            ctx.moveTo(30, -8);
+            ctx.lineTo(45 + Math.random()*10, -10);
+            ctx.lineTo(30, -5);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    } else if(transformType === "bird"){
+        const g = ctx.createLinearGradient(-20, -15, 20, 15);
+        g.addColorStop(0, "#ffd700");
+        g.addColorStop(1, "#ff8f00");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 20, 12, 0, 0, Math.PI*2);
+        ctx.fill();
+        
+        ctx.fillStyle = "#ffd700";
+        ctx.beginPath();
+        ctx.arc(15, -5, 10, 0, Math.PI*2);
+        ctx.fill();
+        
+        ctx.fillStyle = "#ff6b35";
+        ctx.beginPath();
+        ctx.moveTo(22, -5); ctx.lineTo(30, -3); ctx.lineTo(22, 0);
+        ctx.fill();
+        
+        ctx.fillStyle = "#000";
+        ctx.beginPath(); ctx.arc(18, -7, 2, 0, Math.PI*2); ctx.fill();
+        
+        const wingAngle = Math.sin(frameCount * 0.3) * 0.5;
+        ctx.save();
+        ctx.translate(-5, -8);
+        ctx.rotate(wingAngle);
+        ctx.fillStyle = "#ff8f00";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-15, -10);
+        ctx.lineTo(-10, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        
+        ctx.fillStyle = "#ff6b35";
+        ctx.beginPath();
+        ctx.moveTo(-18, 0);
+        ctx.lineTo(-30, -5);
+        ctx.lineTo(-25, 5);
+        ctx.closePath();
+        ctx.fill();
+    } else {
+        // ZARK NORMAL
+        const g = ctx.createRadialGradient(-5, -5, 5, 0, 0, 25);
+        g.addColorStop(0, lightenColor(cor, 30));
+        g.addColorStop(1, cor);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 20, 25, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle = darkenColor(cor, 30);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        const headG = ctx.createRadialGradient(-3, -15, 3, 0, -18, 18);
+        headG.addColorStop(0, lightenColor(cor, 40));
+        headG.addColorStop(1, cor);
+        ctx.fillStyle = headG;
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 18, 16, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle = darkenColor(cor, 30);
+        ctx.stroke();
+        
+        ctx.fillStyle = "#000";
+        ctx.beginPath();
+        ctx.ellipse(-7, -20, 5, 7, -0.2, 0, Math.PI*2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(7, -20, 5, 7, 0.2, 0, Math.PI*2);
+        ctx.fill();
+        
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(-8, -22, 1.5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(6, -22, 1.5, 0, Math.PI*2); ctx.fill();
+        
+        ctx.strokeStyle = darkenColor(cor, 50);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, -12, 4, 0.2, Math.PI-0.2);
+        ctx.stroke();
+        
+        ctx.strokeStyle = darkenColor(cor, 20);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-5, -32); ctx.quadraticCurveTo(-8, -40, -10, -42);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(5, -32); ctx.quadraticCurveTo(8, -40, 10, -42);
+        ctx.stroke();
+        
+        ctx.fillStyle = "#ff6b9d";
+        ctx.shadowBlur = 8; ctx.shadowColor = "#ff6b9d";
+        ctx.beginPath(); ctx.arc(-10, -42, 2.5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(10, -42, 2.5, 0, Math.PI*2); ctx.fill();
+        ctx.shadowBlur = 0;
+        
+        ctx.strokeStyle = cor;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-18, -5); ctx.lineTo(-25, 5);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(18, -5); ctx.lineTo(25, 5);
+        ctx.stroke();
+        
+        if(chapeu){
+            if(chapeu === "hat_cap"){
+                ctx.fillStyle = "#d32f2f";
+                ctx.fillRect(-15, -34, 25, 6);
+                ctx.fillRect(-10, -40, 15, 8);
+            } else if(chapeu === "hat_top"){
+                ctx.fillStyle = "#000";
+                ctx.fillRect(-12, -45, 24, 15);
+                ctx.fillRect(-15, -32, 30, 3);
+            } else if(chapeu === "hat_crown"){
+                ctx.fillStyle = "#ffd700";
+                ctx.beginPath();
+                ctx.moveTo(-12, -32);
+                ctx.lineTo(-12, -42);
+                ctx.lineTo(-6, -38);
+                ctx.lineTo(0, -45);
+                ctx.lineTo(6, -38);
+                ctx.lineTo(12, -42);
+                ctx.lineTo(12, -32);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = "#ff1744";
+                ctx.beginPath(); ctx.arc(0, -35, 2, 0, Math.PI*2); ctx.fill();
+            } else if(chapeu === "hat_helmet"){
+                ctx.fillStyle = "#ffeb3b";
+                ctx.beginPath();
+                ctx.arc(0, -20, 20, Math.PI, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "rgba(0,229,255,0.5)";
+                ctx.beginPath();
+                ctx.arc(0, -20, 15, Math.PI+0.3, Math.PI*2-0.3);
+                ctx.fill();
+            } else if(chapeu === "hat_alien"){
+                ctx.strokeStyle = "#00ff88";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-8, -32); ctx.lineTo(-12, -48);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(8, -32); ctx.lineTo(12, -48);
+                ctx.stroke();
+                ctx.fillStyle = "#ff6b9d";
+                ctx.shadowBlur = 8; ctx.shadowColor = "#ff6b9d";
+                ctx.beginPath(); ctx.arc(-12, -48, 3, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(12, -48, 3, 0, Math.PI*2); ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        // SKATE
+        ctx.fillStyle = "#5d4037";
+        ctx.fillRect(-18, 22, 36, 5);
+        ctx.fillStyle = "#263238";
+        ctx.fillRect(-17, 22, 34, 2);
+        ctx.fillStyle = "#9e9e9e";
+        ctx.fillRect(-14, 27, 4, 3);
+        ctx.fillRect(10, 27, 4, 3);
+        ctx.fillStyle = "#ff6b9d";
+        ctx.beginPath(); ctx.arc(-12, 32, 3, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(12, 32, 3, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#000";
+        ctx.beginPath(); ctx.arc(-12, 32, 1, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(12, 32, 1, 0, Math.PI*2); ctx.fill();
+        
+        // JETPACK
+        ctx.fillStyle = "#455a64";
+        ctx.fillRect(-28, -10, 8, 20);
+        ctx.fillStyle = "#263238";
+        ctx.fillRect(-28, -10, 8, 3);
+        ctx.fillRect(-28, 7, 8, 3);
+        
+        ctx.fillStyle = "#00e5ff";
+        ctx.shadowBlur = 5; ctx.shadowColor = "#00e5ff";
+        ctx.fillRect(-27, -3, 2, 2);
+        ctx.fillRect(-27, 1, 2, 2);
+        ctx.shadowBlur = 0;
+        
+        const jp = JETPACKS[jetpack] || JETPACKS.jp_classic;
+        if(propulsorAtivo){
+            desenharChamaJetpack(-24, 12, jp);
+        }
+    }
+    
+    ctx.restore();
+}
+
+function desenharChamaJetpack(x, y, jp){
+    ctx.save();
+    ctx.translate(x, y);
+    
+    if(jp.tipo === "fogo"){
+        ctx.fillStyle = jp.cor;
+        ctx.shadowBlur = 15; ctx.shadowColor = jp.cor;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-8 - Math.random()*6, 15 + Math.random()*10);
+        ctx.lineTo(0, 20 + Math.random()*8);
+        ctx.lineTo(8 + Math.random()*6, 15 + Math.random()*10);
+        ctx.lineTo(4, 0);
+        ctx.fill();
+        ctx.fillStyle = jp.cor2;
+        ctx.beginPath();
+        ctx.moveTo(-2, 0);
+        ctx.lineTo(-4, 10 + Math.random()*5);
+        ctx.lineTo(0, 14 + Math.random()*5);
+        ctx.lineTo(4, 10 + Math.random()*5);
+        ctx.lineTo(2, 0);
+        ctx.fill();
+    } else if(jp.tipo === "laser"){
+        ctx.fillStyle = jp.cor;
+        ctx.shadowBlur = 20; ctx.shadowColor = jp.cor;
+        ctx.fillRect(-3, 0, 6, 25 + Math.random()*10);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(-1, 0, 2, 25 + Math.random()*10);
+    } else if(jp.tipo === "rainbow"){
+        const colors = ["#ff0000","#ff8800","#ffff00","#00ff00","#00ffff","#0000ff","#ff00ff"];
+        colors.forEach((c, i)=>{
+            ctx.fillStyle = c;
+            ctx.globalAlpha = 0.7;
+            ctx.fillRect(-6 + i*1.5, 0, 1.5, 20 + Math.random()*8);
+        });
+        ctx.globalAlpha = 1;
+    } else if(jp.tipo === "bubble"){
+        for(let i=0; i<5; i++){
+            ctx.fillStyle = jp.cor;
+            ctx.globalAlpha = 0.6;
+            const bx = (Math.random()-0.5)*10;
+            const by = Math.random()*20;
+            const bs = 2 + Math.random()*3;
+            ctx.beginPath();
+            ctx.arc(bx, by, bs, 0, Math.PI*2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    } else if(jp.tipo === "plasma"){
+        ctx.fillStyle = jp.cor;
+        ctx.shadowBlur = 20; ctx.shadowColor = jp.cor2;
+        for(let i=0; i<3; i++){
+            const bx = (Math.random()-0.5)*8;
+            const by = Math.random()*20;
+            ctx.beginPath();
+            ctx.arc(bx, by, 3, 0, Math.PI*2);
+            ctx.fill();
+        }
+    } else if(jp.tipo === "nuclear"){
+        ctx.fillStyle = jp.cor;
+        ctx.shadowBlur = 25; ctx.shadowColor = jp.cor;
+        ctx.beginPath();
+        ctx.moveTo(-5, 0);
+        ctx.lineTo(-10 - Math.random()*5, 20 + Math.random()*10);
+        ctx.lineTo(0, 25 + Math.random()*8);
+        ctx.lineTo(10 + Math.random()*5, 20 + Math.random()*10);
+        ctx.lineTo(5, 0);
+        ctx.fill();
+    } else if(jp.tipo === "ice"){
+        ctx.fillStyle = jp.cor;
+        ctx.shadowBlur = 15; ctx.shadowColor = jp.cor2;
+        for(let i=0; i<4; i++){
+            const bx = (Math.random()-0.5)*8;
+            const by = Math.random()*20;
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx-2, by+4);
+            ctx.lineTo(bx+2, by+4);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
+    
+    ctx.shadowBlur = 0;
+    ctx.restore();
+}
+
+function lightenColor(hex, amt){
+    let num = parseInt(hex.replace("#",""), 16);
+    let r = Math.min(255, (num >> 16) + amt);
+    let g = Math.min(255, (num >> 8 & 0x00FF) + amt);
+    let b = Math.min(255, (num & 0x0000FF) + amt);
+    return "#" + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+}
+function darkenColor(hex, amt){ return lightenColor(hex, -amt); }
+
+// ============================================
+// JOGADOR
+// ============================================
+class Jogador {
+    constructor(cor, jetpack, chapeu){
+        this.x = 120;
+        this.y = canvas.height/2;
+        this.w = 60; this.h = 70;
+        this.vy = 0;
+        this.cor = cor;
+        this.jetpack = jetpack;
+        this.chapeu = chapeu;
+        this.angulo = 0;
+        this.trail = [];
+        this.invincivel = 0;
+    }
+
+    atualizar(){
+        if(propulsorAtivo) this.vy += CONFIG.FORCA_PROPULSOR;
+        this.vy += CONFIG.GRAVIDADE;
+        this.vy = Math.max(CONFIG.VELOCIDADE_MAX_SUBIDA, Math.min(CONFIG.VELOCIDADE_MAX_DESCIDA, this.vy));
+        this.y += this.vy;
+
+        if(this.y < 0){ this.y = 0; this.vy = 0; }
+        if(this.y > canvas.height - this.h){
+            this.y = canvas.height - this.h;
+            this.vy = 0;
+        }
+
+        this.trail.unshift({x: this.x, y: this.y + this.h/2});
+        if(this.trail.length > 15) this.trail.pop();
+
+        this.angulo = this.vy * 0.03;
+        if(this.invincivel > 0) this.invincivel--;
+    }
+
+    desenhar(){
+        ctx.save();
+        if(this.invincivel > 0 && Math.floor(this.invincivel/4) % 2 === 0){
+            ctx.globalAlpha = 0.5;
+        }
+
+        const jp = JETPACKS[this.jetpack];
+        this.trail.forEach((t, i)=>{
+            ctx.globalAlpha = (1 - i/this.trail.length) * 0.2;
+            ctx.fillStyle = jp.cor;
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, 5 - i*0.3, 0, Math.PI*2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        if(this.invincivel > 0 && Math.floor(this.invincivel/4) % 2 === 0) ctx.globalAlpha = 0.5;
+
+        if(shieldHP > 0){
+            ctx.strokeStyle = "rgba(0,229,255,0.6)";
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 15; ctx.shadowColor = "#00e5ff";
+            ctx.beginPath();
+            ctx.arc(this.x + this.w/2, this.y + this.h/2, 45, 0, Math.PI*2);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+        }
+
+        desenharZark(
+            this.x + this.w/2,
+            this.y + this.h/2,
+            this.cor,
+            this.angulo,
+            this.jetpack,
+            this.chapeu,
+            transformacao
+        );
+
+        ctx.restore();
+    }
+
+    tomarDano(){
+        if(this.invincivel > 0) return false;
+        if(transformacao) return false;
+        
+        if(shieldHP > 0){
+            shieldHP--;
+            this.invincivel = 40;
+            showNotification("🛡️ Escudo absorveu!");
+            criarParticulas(this.x+this.w/2, this.y+this.h/2, "#00e5ff", 15);
+            return false;
+        }
+        
+        return true;
+    }
+}
+
+// ============================================
+// OBSTÁCULOS
+// ============================================
+class Obstaculo {
+    constructor(x, y, tipo){
+        this.x = x; this.y = y; this.tipo = tipo;
+        this.angulo = 0; this.passado = false;
+        switch(tipo){
+            case "bloco": this.w = 50; this.h = 50; break;
+            case "laser": this.w = 80; this.h = 15; break;
+            case "meteoro": this.w = 60; this.h = 60; this.rotacionar = true; break;
+            case "drone": this.w = 45; this.h = 45; this.vy = (Math.random()-0.5)*2; break;
+        }
+    }
+
+    atualizar(){
+        this.x -= velocidadeJogo;
+        if(this.rotacionar) this.angulo += 0.05;
+        if(this.tipo === "drone"){
+            this.y += this.vy;
+            if(this.y < 50 || this.y > canvas.height - 100) this.vy *= -1;
+        }
+        if(!this.passado && this.x + this.w < player.x){
+            this.passado = true;
+            obstaclesDodged++;
+            updateMissionProgress("desviar", obstaclesDodged);
+        }
+    }
+
+    desenhar(){
+        ctx.save();
+        ctx.translate(this.x + this.w/2, this.y + this.h/2);
+        if(this.angulo) ctx.rotate(this.angulo);
+
+        if(this.tipo === "bloco"){
+            const g = ctx.createLinearGradient(-this.w/2, -this.h/2, this.w/2, this.h/2);
+            g.addColorStop(0, "#ff5252"); g.addColorStop(1, "#c62828");
+            ctx.fillStyle = g;
+            ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+            ctx.strokeRect(-this.w/2, -this.h/2, this.w, this.h);
+            ctx.fillStyle = "#fff"; ctx.font = "24px Arial";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("⚠️", 0, 0);
+        }
+        if(this.tipo === "laser"){
+            ctx.fillStyle = "#ff1744";
+            ctx.shadowBlur = 20; ctx.shadowColor = "#ff1744";
+            ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
+            ctx.shadowBlur = 0;
+        }
+        if(this.tipo === "meteoro"){
+            const g = ctx.createRadialGradient(0, 0, 0, 0, 0, this.w/2);
+            g.addColorStop(0, "#8d6e63"); g.addColorStop(1, "#4e342e");
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(0, 0, this.w/2, 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = "#3e2723"; ctx.lineWidth = 3; ctx.stroke();
+            ctx.fillStyle = "#3e2723";
+            ctx.beginPath(); ctx.arc(-10, -5, 5, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(8, 10, 4, 0, Math.PI*2); ctx.fill();
+        }
+        if(this.tipo === "drone"){
+            ctx.fillStyle = "#9c27b0";
+            ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
+            ctx.fillStyle = "#fff"; ctx.font = "28px Arial";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("🛸", 0, 0);
+        }
+        ctx.restore();
+    }
+}
+
+// ============================================
+// MOEDAS
+// ============================================
+class Moeda {
+    constructor(x, y, tipo){
+        this.x = x; this.y = y; this.tipo = tipo;
+        this.angulo = 0; this.coletada = false;
+        switch(tipo){
+            case "moeda": this.w = 22; this.h = 22; this.valor = 1; break;
+            case "diamante": this.w = 28; this.h = 28; this.valor = 5; break;
+            case "caixa": this.w = 32; this.h = 32; this.valor = 0; break;
+            case "token": this.w = 24; this.h = 24; this.valor = 0; break;
+            case "transform": this.w = 35; this.h = 35; this.valor = 0; break;
+        }
+    }
+
+    atualizar(){
+        this.angulo += 0.1;
+        
+        const imanLevel = save.upgradeLevels["up_iman"] || 0;
+        const temMagnet = save.gadgetsEquipped.includes("gad_magnet");
+        const raioIman = 120 + imanLevel * 25 + (temMagnet ? 100 : 0);
+        
+        if(powerAtivo === "magneto" || temMagnet){
+            const dx = player.x + player.w/2 - (this.x + this.w/2);
+            const dy = player.y + player.h/2 - (this.y + this.h/2);
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            const raio = powerAtivo === "magneto" ? 400 : raioIman;
+            if(dist < raio){
+                this.x += dx * 0.1;
+                this.y += dy * 0.1;
+            } else {
+                this.x -= velocidadeJogo;
+            }
+        } else {
+            this.x -= velocidadeJogo;
+        }
+    }
+
+    desenhar(){
+        ctx.save();
+        ctx.translate(this.x + this.w/2, this.y + this.h/2);
+        ctx.rotate(this.angulo);
+
+        if(this.tipo === "moeda"){
+            const g = ctx.createRadialGradient(0, 0, 0, 0, 0, this.w/2);
+            g.addColorStop(0, "#ffd700"); g.addColorStop(1, "#ff8f00");
+            ctx.fillStyle = g;
+            ctx.shadowBlur = 10; ctx.shadowColor = "#ffd700";
+            ctx.beginPath(); ctx.arc(0, 0, this.w/2, 0, Math.PI*2); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#b8860b"; ctx.font = "bold 14px Arial";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("Z", 0, 1);
+        }
+        if(this.tipo === "diamante"){
+            ctx.fillStyle = "#00e5ff";
+            ctx.shadowBlur = 15; ctx.shadowColor = "#00e5ff";
+            ctx.beginPath();
+            ctx.moveTo(0, -this.h/2); ctx.lineTo(this.w/2, 0);
+            ctx.lineTo(0, this.h/2); ctx.lineTo(-this.w/2, 0);
+            ctx.closePath(); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#fff";
+            ctx.beginPath();
+            ctx.moveTo(-5, -5); ctx.lineTo(0, -10); ctx.lineTo(5, -5);
+            ctx.closePath(); ctx.fill();
+        }
+        if(this.tipo === "caixa"){
+            ctx.fillStyle = "#ffc107";
+            ctx.shadowBlur = 15; ctx.shadowColor = "#ffc107";
+            ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = "#f57f17"; ctx.lineWidth = 3;
+            ctx.strokeRect(-this.w/2, -this.h/2, this.w, this.h);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 22px Arial";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("?", 0, 2);
+        }
+        if(this.tipo === "token"){
+            ctx.fillStyle = "#e91e63";
+            ctx.shadowBlur = 12; ctx.shadowColor = "#e91e63";
+            ctx.beginPath();
+            for(let i=0; i<6; i++){
+                const a = (i/6) * Math.PI*2;
+                const r = this.w/2;
+                const px = Math.cos(a) * r;
+                const py = Math.sin(a) * r;
+                if(i===0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#fff"; ctx.font = "bold 12px Arial";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("🎟", 0, 1);
+        }
+        if(this.tipo === "transform"){
+            ctx.fillStyle = "#8a2be2";
+            ctx.shadowBlur = 20; ctx.shadowColor = "#8a2be2";
+            ctx.beginPath();
+            for(let i=0; i<5; i++){
+                const a = (i/5) * Math.PI*2 - Math.PI/2;
+                const r = i%2===0 ? this.w/2 : this.w/4;
+                const px = Math.cos(a) * r;
+                const py = Math.sin(a) * r;
+                if(i===0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#fff"; ctx.font = "bold 16px Arial";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("★", 0, 1);
+        }
+
+        ctx.restore();
+    }
+}
+
+// ============================================
+// PADRÕES DE MOEDAS
+// ============================================
+function spawnMoedasPadrao(){
+    const padrao = Math.floor(Math.random() * 6);
+    const startX = canvas.width + 50;
+    
+    if(padrao === 0){
+        const y = Math.random() * (canvas.height - 150) + 75;
+        for(let i=0; i<8; i++){
+            moedas.push(new Moeda(startX + i*35, y, "moeda"));
+        }
+    } else if(padrao === 1){
+        const yBase = Math.random() * (canvas.height - 200) + 100;
+        for(let i=0; i<10; i++){
+            const y = yBase - Math.sin((i/9)*Math.PI) * 80;
+            moedas.push(new Moeda(startX + i*35, y, "moeda"));
+        }
+    } else if(padrao === 2){
+        const yBase = Math.random() * (canvas.height - 200) + 100;
+        for(let i=0; i<8; i++){
+            const y = yBase + (i%2===0 ? -40 : 40);
+            moedas.push(new Moeda(startX + i*35, y, "moeda"));
+        }
+    } else if(padrao === 3){
+        const cx = startX + 100;
+        const cy = Math.random() * (canvas.height - 200) + 100;
+        const r = 50;
+        for(let i=0; i<12; i++){
+            const a = (i/12) * Math.PI*2;
+            moedas.push(new Moeda(cx + Math.cos(a)*r, cy + Math.sin(a)*r, "moeda"));
+        }
+    } else if(padrao === 4){
+        const yBase = Math.random() * (canvas.height - 200) + 100;
+        for(let i=0; i<15; i++){
+            const y = yBase + Math.sin(i*0.5) * 40;
+            moedas.push(new Moeda(startX + i*25, y, "moeda"));
+        }
+    } else if(padrao === 5){
+        const yStart = Math.random() * (canvas.height - 300) + 100;
+        for(let i=0; i<8; i++){
+            moedas.push(new Moeda(startX + i*35, yStart + i*25, "moeda"));
+        }
+    }
+}
+
+// ============================================
+// GAME FUNCTIONS
+// ============================================
+function startGame(){
+    try {
+        const inp = document.getElementById("inpNome");
+        save.nome = (inp && inp.value) || "Zark";
+        saveSave();
+        
+        const cloth = CLOTHING[save.clothEquipped];
+        const cor = cloth ? cloth.cor : save.corSel;
+        
+        player = new Jogador(cor, save.jetpackEquipped, save.hatEquipped);
+        
+        obstaculos = []; moedas = []; particulas = [];
+        pontos = 0; moedasColetadas = 0; distancia = 0;
+        velocidadeJogo = CONFIG.VELOCIDADE_BASE;
+        combo = 1; comboTimer = 0; maxCombo = 1;
+        powerAtivo = null; powerTimer = 0;
+        transformacao = null; transformTimer = 0;
+        spawnTimer = 0; difficultyLevel = 1;
+        screenShake = 0; obstaclesDodged = 0;
+        powerupsCollected = 0; tokensColetadas = 0;
+        shieldHP = save.upgradeLevels["up_tanque"] || 0;
+        if(save.gadgetsEquipped.includes("gad_shield")) shieldHP++;
+        scoreBoostTimer = 0; vehicleCooldown = 0;
+        paused = false;
+        
+        const motorLevel = save.upgradeLevels["up_motor"] || 0;
+        CONFIG.VELOCIDADE_MAX = 14 + motorLevel * 0.7;
+        
+        if(save.gadgetsEquipped.includes("gad_headstart")){
+            distancia = 100;
+            player.invincivel = 60;
+        }
+        if(save.gadgetsEquipped.includes("gad_score")){
+            scoreBoostTimer = 30 * 60;
+        }
+        
+        save.partidas++;
+        saveSave();
+        
+        estado = "jogo";
+        
+        // Esconder TODAS as telas
+        document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
+        document.getElementById("hud").classList.remove("hidden");
+        document.getElementById("pauseBtn").classList.remove("hidden");
+        
+        atualizarHUD();
+    } catch(e){
+        console.error("Erro ao iniciar jogo:", e);
+        showNotification("Erro ao iniciar! Veja o console.", "danger");
+    }
+}
+
+function togglePause(){
+    if(estado !== "jogo" && estado !== "pausado") return;
+    paused = !paused;
+    estado = paused ? "pausado" : "jogo";
+    
+    if(paused){
+        const pm = document.getElementById("pauseMissions");
+        if(pm){
+            pm.innerHTML = "<h3 style='color:#00e5ff; margin-bottom:10px;'>🎯 Progresso</h3>";
+            save.missions.forEach(m=>{
+                pm.innerHTML += `<div style="font-size:12px; color:#80deea; margin:4px 0;">${m.completed ? "✅" : "⏳"} ${m.titulo}: ${Math.floor(m.progress)}/${m.target}</div>`;
+            });
+        }
+    }
+    
+    document.getElementById("screen-pause").classList.toggle("hidden", !paused);
+}
+
+function restartGame(){
+    document.getElementById("screen-pause").classList.add("hidden");
+    document.getElementById("screen-gameover").classList.add("hidden");
+    document.getElementById("screen-summary").classList.add("hidden");
+    startGame();
+}
+
+function quitToHub(){
+    document.getElementById("screen-pause").classList.add("hidden");
+    document.getElementById("screen-gameover").classList.add("hidden");
+    document.getElementById("screen-summary").classList.add("hidden");
+    document.getElementById("hud").classList.add("hidden");
+    document.getElementById("pauseBtn").classList.add("hidden");
+    document.getElementById("powerupIndicator").classList.add("hidden");
+    document.getElementById("transformIndicator").classList.add("hidden");
+    estado = "menu";
+    showScreen("screen-hub");
+}
+
+function gameOver(){
+    estado = "over";
+    screenShake = 20;
+    criarParticulas(player.x + player.w/2, player.y + player.h/2, player.cor, 30);
+    
+    const distFinal = Math.floor(distancia);
+    if(pontos > save.recorde) save.recorde = pontos;
+    if(distFinal > save.recordeDist) save.recordeDist = distFinal;
+    
+    const valorLevel = save.upgradeLevels["up_valor"] || 0;
+    const temDouble = save.gadgetsEquipped.includes("gad_double");
+    const mult = (1 + valorLevel * 0.1) * (temDouble ? 2 : 1);
+    const moedasFinais = Math.floor(moedasColetadas * mult);
+    
+    save.coins += moedasFinais;
+    
+    const temTokenGad = save.gadgetsEquipped.includes("gad_token");
+    const fichas = Math.floor(tokensColetadas * (temTokenGad ? 1.5 : 1));
+    save.tokens += fichas;
+    
+    updateMissionProgress("distancia", distFinal);
+    updateMissionProgress("moedas", moedasColetadas);
+    updateMissionProgress("powerups", powerupsCollected);
+    updateMissionProgress("combo", maxCombo);
+    
+    const xpGanho = Math.floor(pontos * 0.1 + moedasFinais * 2);
+    
+    saveSave();
+    
+    document.getElementById("finalDistance").textContent = distFinal + "m";
+    document.getElementById("finalCoins").textContent = moedasFinais;
+    document.getElementById("finalTokens").textContent = fichas;
+    
+    const slotArea = document.getElementById("slotMachineArea");
+    if(fichas > 0){
+        slotArea.innerHTML = `
+            <div class="slot-machine">
+                <div class="slot-title">🎰 FINAL SPIN 🎰</div>
+                <div style="font-size:12px; color:#80deea; margin-bottom:10px;">Você tem ${save.tokens} fichas!</div>
+                <div class="slot-reels">
+                    <div class="slot-reel" id="reel1">?</div>
+                    <div class="slot-reel" id="reel2">?</div>
+                    <div class="slot-reel" id="reel3">?</div>
+                </div>
+                <div class="slot-result" id="slotResult">Pressione para girar!</div>
+                <button class="btn gold" id="btnSpin" onclick="spinSlot()">🎰 GIRAR!</button>
+            </div>
+        `;
+    } else {
+        slotArea.innerHTML = `
+            <div style="text-align:center; padding:20px; color:#80deea;">
+                <div style="font-size:48px; margin-bottom:10px;">💫</div>
+                <div>Sem fichas para o Final Spin</div>
+                <div style="font-size:12px; margin-top:5px;">Colete fichas 🎟️ durante o voo!</div>
+            </div>
+        `;
+    }
+    
+    window._xpGanho = xpGanho;
+    window._levelAntes = save.level;
+    
+    document.getElementById("screen-gameover").classList.remove("hidden");
+    document.getElementById("hud").classList.add("hidden");
+    document.getElementById("pauseBtn").classList.add("hidden");
+    document.getElementById("powerupIndicator").classList.add("hidden");
+    document.getElementById("transformIndicator").classList.add("hidden");
+}
+
+// ============================================
+// SLOT MACHINE
+// ============================================
+const SLOT_PRIZES = [
+    { icon:"💰", nome:"Moedas!", tipo:"coins", valor:50 },
+    { icon:"💰", nome:"Moedas!", tipo:"coins", valor:100 },
+    { icon:"💎", nome:"Diamantes!", tipo:"coins", valor:200 },
+    { icon:"💖", nome:"Revive!", tipo:"revive", valor:1 },
+    { icon:"🚀", nome:"Headstart!", tipo:"headstart", valor:1 },
+    { icon:"🎟️", nome:"Fichas!", tipo:"tokens", valor:3 },
+    { icon:"⭐", nome:"XP Boost!", tipo:"xp", valor:100 },
+    { icon:"💥", nome:"Nada...", tipo:"nada", valor:0 }
+];
+
+function spinSlot(){
+    if(save.tokens <= 0) return;
+    save.tokens--;
+    saveSave();
+    updateHubStats();
+    
+    const reels = [document.getElementById("reel1"), document.getElementById("reel2"), document.getElementById("reel3")];
+    reels.forEach(r=>{ if(r) r.classList.add("spinning"); });
+    document.getElementById("slotResult").textContent = "Girando...";
+    
+    const btn = document.getElementById("btnSpin");
+    if(btn) btn.disabled = true;
+    
+    let spinCount = 0;
+    const spinInterval = setInterval(()=>{
+        reels.forEach(r=>{
+            if(r){
+                const p = SLOT_PRIZES[Math.floor(Math.random()*SLOT_PRIZES.length)];
+                r.textContent = p.icon;
+            }
+        });
+        spinCount++;
+        if(spinCount > 20){
+            clearInterval(spinInterval);
+            
+            const results = [];
+            for(let i=0; i<3; i++){
+                const p = SLOT_PRIZES[Math.floor(Math.random()*SLOT_PRIZES.length)];
+                results.push(p);
+                if(reels[i]) reels[i].textContent = p.icon;
+            }
+            reels.forEach(r=>{ if(r) r.classList.remove("spinning"); });
+            
+            let prize = null;
+            if(results[0].tipo === results[1].tipo && results[1].tipo === results[2].tipo){
+                prize = {...results[0]};
+                prize.valor *= 5;
+                document.getElementById("slotResult").textContent = "🎉 JACKPOT! " + prize.nome + " x5!";
+                document.getElementById("slotResult").style.color = "#ffd700";
+            } else if(results[0].tipo === results[1].tipo || results[1].tipo === results[2].tipo){
+                prize = {...(results[1].tipo === results[2].tipo ? results[2] : results[0])};
+                prize.valor *= 2;
+                document.getElementById("slotResult").textContent = "✨ " + prize.nome + " x2!";
+                document.getElementById("slotResult").style.color = "#00ff88";
+            } else {
+                prize = {...results[1]};
+                document.getElementById("slotResult").textContent = prize.nome;
+                document.getElementById("slotResult").style.color = "#00e5ff";
+            }
+            
+            aplicarPremio(prize);
+            
+            if(save.tokens > 0 && btn){
+                btn.disabled = false;
+                btn.textContent = "🎰 GIRAR (" + save.tokens + " fichas)";
+            }
+        }
+    }, 80);
+}
+
+function aplicarPremio(prize){
+    if(prize.tipo === "coins"){
+        save.coins += prize.valor;
+        showNotification(`+${prize.valor} 🪙`, "gold");
+    } else if(prize.tipo === "tokens"){
+        save.tokens += prize.valor;
+        showNotification(`+${prize.valor} 🎟️`, "gold");
+    } else if(prize.tipo === "xp"){
+        addXP(prize.valor);
+        showNotification(`+${prize.valor} XP`, "gold");
+    } else if(prize.tipo === "revive"){
+        if(!save.ownedGadgets.includes("gad_revive")){
+            save.ownedGadgets.push("gad_revive");
+            showNotification("💖 Revive adicionado!", "gold");
+        } else {
+            save.coins += 100;
+            showNotification("+100 🪙 (já tem revive)", "gold");
+        }
+    } else if(prize.tipo === "headstart"){
+        if(!save.ownedGadgets.includes("gad_headstart")){
+            save.ownedGadgets.push("gad_headstart");
+            showNotification("🚀 Headstart adicionado!", "gold");
+        } else {
+            save.coins += 100;
+            showNotification("+100 🪙 (já tem headstart)", "gold");
+        }
+    }
+    saveSave();
+    updateHubStats();
+}
+
+// ============================================
+// RESUMO MISSÕES
+// ============================================
+function showMissionSummary(){
+    const xpGanho = window._xpGanho || 0;
+    const levelAntes = window._levelAntes || save.level;
+    addXP(xpGanho);
+    
+    document.getElementById("screen-gameover").classList.add("hidden");
+    document.getElementById("screen-summary").classList.remove("hidden");
+    
+    const sm = document.getElementById("summaryMissions");
+    sm.innerHTML = "";
+    save.missions.forEach((m, i)=>{
+        const pct = Math.min(100, (m.progress/m.target)*100);
+        const div = document.createElement("div");
+        div.className = "mission" + (m.completed ? " completed" : "") + (m.claimed ? " claimed" : "");
+        div.innerHTML = `
+            <div class="mission-header">
+                <div class="mission-title">${m.completed ? "✅" : "⏳"} ${m.titulo}</div>
+                <div class="mission-reward">${m.reward} 🪙</div>
+            </div>
+            <div style="font-size:12px; color:#80deea;">${m.desc}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div style="font-size:11px; color:#80deea; margin-top:4px; display:flex; justify-content:space-between;">
+                <span>${Math.floor(m.progress)} / ${m.target}</span>
+                ${m.completed && !m.claimed ? `<span style="color:#ffd700; cursor:pointer; font-weight:bold;" onclick="claimMission(${i}); showMissionSummary();">🎁 Resgatar</span>` : ""}
+                ${m.claimed ? `<span style="color:#00ff88;">✅ Resgatado</span>` : ""}
+            </div>
+        `;
+        sm.appendChild(div);
+    });
+    
+    sm.innerHTML += `
+        <div style="text-align:center; margin-top:15px; padding:10px; background:rgba(255,215,0,0.1); border-radius:10px; border:1px solid rgba(255,215,0,0.3);">
+            <div style="font-size:14px; color:#ffd700;">⭐ XP Ganho: +${xpGanho}</div>
+        </div>
+    `;
+    
+    document.getElementById("summaryLevel").textContent = save.level;
+    const xpNeeded = xpForLevel(save.level);
+    document.getElementById("summaryXP").textContent = `${save.xp} / ${xpNeeded}`;
+    document.getElementById("summaryXPFill").style.width = (save.xp/xpNeeded*100) + "%";
+    
+    document.getElementById("levelUpNotice").style.display = (save.level > levelAntes) ? "block" : "none";
+}
+
+function backToHub(){
+    document.getElementById("screen-summary").classList.add("hidden");
+    estado = "menu";
+    showScreen("screen-hub");
+}
+
+function atualizarHUD(){
+    const elDist = document.getElementById("distancia");
+    const elMoedas = document.getElementById("moedas");
+    if(elDist) elDist.textContent = Math.floor(distancia);
+    if(elMoedas) elMoedas.textContent = moedasColetadas;
+    
+    const powerupInd = document.getElementById("powerupIndicator");
+    if(powerAtivo){
+        powerupInd.classList.remove("hidden");
+        const nomes = {magneto:"🧲 ÍMÃ", gravidade:"🔄 GRAV", stomper:"👊 STOMP"};
+        powerupInd.textContent = (nomes[powerAtivo] || powerAtivo) + " " + Math.ceil(powerTimer/60) + "s";
+    } else {
+        powerupInd.classList.add("hidden");
+    }
+    
+    const transInd = document.getElementById("transformIndicator");
+    if(transformacao){
+        transInd.classList.remove("hidden");
+        const nomes = {robot:"🤖 ROBÔ", dragon:"🐉 DRAGÃO", bird:"🦅 PÁSSARO"};
+        transInd.textContent = (nomes[transformacao] || transformacao) + " " + Math.ceil(transformTimer/60) + "s";
+    } else {
+        transInd.classList.add("hidden");
+    }
+}
+
+function coletarMoeda(moeda){
+    const valorLevel = save.upgradeLevels["up_valor"] || 0;
+    const temDouble = save.gadgetsEquipped.includes("gad_double");
+    const mult = (1 + valorLevel * 0.1) * (temDouble ? 2 : 1);
+    const valor = Math.max(1, Math.floor(moeda.valor * combo * mult));
+    
+    moedasColetadas += valor;
+    pontos += 10 * combo;
+    comboTimer = CONFIG.COMBO_TIMEOUT;
+    combo = Math.min(15, combo + 1);
+    maxCombo = Math.max(maxCombo, combo);
+    
+    if(combo > 2) showCombo(combo);
+    
+    criarParticulas(moeda.x + moeda.w/2, moeda.y + moeda.h/2, "#ffd700", 8);
+    updateMissionProgress("moedas", moedasColetadas);
+}
+
+function abrirCaixa(x, y){
+    powerupsCollected++;
+    updateMissionProgress("powerups", powerupsCollected);
+    
+    const temLucky = save.gadgetsEquipped.includes("gad_lucky");
+    const r = Math.random();
+    
+    let tipo;
+    if(r < 0.3) tipo = "magneto";
+    else if(r < 0.6) tipo = "gravidade";
+    else tipo = "stomper";
+    
+    powerAtivo = tipo;
+    powerTimer = 480 + (temLucky ? 120 : 0);
+    
+    criarParticulas(x, y, "#ffc107", 20);
+    showNotification("✨ " + tipo.toUpperCase() + "!");
+}
+
+function coletarTransform(x, y){
+    const tipos = ["robot", "dragon", "bird"];
+    transformacao = tipos[Math.floor(Math.random()*tipos.length)];
+    transformTimer = 600;
+    
+    criarParticulas(x, y, "#8a2be2", 25);
+    const nomes = {robot:"🤖 ROBÔ", dragon:"🐉 DRAGÃO", bird:"🦅 PÁSSARO"};
+    showNotification("★ " + nomes[transformacao] + "!");
+}
+
+function colide(a, b){
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+// ============================================
+// LOOP
+// ============================================
+function update(){
+    if(estado !== "jogo" || paused) return;
+    
+    frameCount++;
+    distancia += velocidadeJogo * 0.05;
+    
+    if(scoreBoostTimer > 0){
+        scoreBoostTimer--;
+        pontos += Math.floor(velocidadeJogo * 0.15);
+    }
+    
+    if(frameCount % 600 === 0){
+        velocidadeJogo = Math.min(CONFIG.VELOCIDADE_MAX, velocidadeJogo + 0.25);
+        difficultyLevel++;
+    }
+    
+    if(comboTimer > 0){
+        comboTimer--;
+        if(comboTimer === 0) combo = 1;
+    }
+    
+    if(powerAtivo){
+        powerTimer--;
+        if(powerTimer <= 0) powerAtivo = null;
+    }
+    
+    if(transformacao){
+        transformTimer--;
+        if(transformTimer <= 0) transformacao = null;
+    }
+    
+    if(vehicleCooldown > 0) vehicleCooldown--;
+    
+    if(transformacao === "robot" && frameCount % 30 === 0){
+        obstaculos.forEach(o=>{
+            if(o.x > player.x && o.x < player.x + 120){
+                criarParticulas(o.x + o.w/2, o.y + o.h/2, "#00e5ff", 15);
+                o.x = -100;
+                pontos += 25;
+            }
+        });
+    }
+    if(transformacao === "dragon" && frameCount % 45 === 0){
+        obstaculos.forEach(o=>{
+            if(o.x > player.x && o.x < player.x + 180){
+                criarParticulas(o.x + o.w/2, o.y + o.h/2, "#ff6b35", 20);
+                o.x = -100;
+                pontos += 30;
+            }
+        });
+    }
+    
+    player.atualizar();
+    
+    spawnTimer++;
+    let spawnRate = Math.max(35, 90 - difficultyLevel * 4);
+    if(spawnTimer > spawnRate){
+        spawnTimer = 0;
+        
+        let tipos = ["bloco", "laser", "meteoro"];
+        if(difficultyLevel > 3) tipos.push("drone");
+        let tipo = tipos[Math.floor(Math.random() * tipos.length)];
+        let y = Math.random() * (canvas.height - 150) + 50;
+        obstaculos.push(new Obstaculo(canvas.width + 50, y, tipo));
+        
+        if(Math.random() < 0.7){
+            spawnMoedasPadrao();
+        } else {
+            for(let i=0; i<3; i++){
+                let yM = Math.random() * (canvas.height - 100) + 50;
+                moedas.push(new Moeda(canvas.width + 50 + i*40, yM, "moeda"));
+            }
+        }
+        
+        if(Math.random() < 0.12){
+            let yM = Math.random() * (canvas.height - 100) + 50;
+            moedas.push(new Moeda(canvas.width + 50, yM, "diamante"));
+        }
+        
+        const luckyBonus = save.gadgetsEquipped.includes("gad_lucky") ? 0.05 : 0;
+        if(Math.random() < 0.08 + luckyBonus){
+            let yM = Math.random() * (canvas.height - 100) + 50;
+            moedas.push(new Moeda(canvas.width + 50, yM, "caixa"));
+        }
+        
+        const tokenBonus = save.gadgetsEquipped.includes("gad_token") ? 0.03 : 0;
+        if(Math.random() < 0.05 + tokenBonus){
+            let yM = Math.random() * (canvas.height - 100) + 50;
+            moedas.push(new Moeda(canvas.width + 50, yM, "token"));
+        }
+        
+        if(Math.random() < 0.03){
+            let yM = Math.random() * (canvas.height - 100) + 50;
+            moedas.push(new Moeda(canvas.width + 50, yM, "transform"));
+        }
+    }
+    
+    obstaculos.forEach(o => o.atualizar());
+    obstaculos = obstaculos.filter(o => o.x + o.w > -50);
+    
+    for(let o of obstaculos){
+        if(colide(o, player)){
+            if(transformacao){
+                criarParticulas(o.x + o.w/2, o.y + o.h/2, "#8a2be2", 15);
+                obstaculos = obstaculos.filter(obs => obs !== o);
+                pontos += 20;
+                break;
+            }
+            if(powerAtivo === "stomper"){
+                criarParticulas(o.x + o.w/2, o.y + o.h/2, "#ff9800", 15);
+                obstaculos = obstaculos.filter(obs => obs !== o);
+                pontos += 50;
+                break;
+            } else {
+                if(player.tomarDano()){
+                    gameOver();
+                    return;
+                } else {
+                    obstaculos = obstaculos.filter(obs => obs !== o);
+                }
+            }
+        }
+    }
+    
+    moedas.forEach(m => m.atualizar());
+    
+    moedas.forEach(m => {
+        if(!m.coletada && colide(m, player)){
+            m.coletada = true;
+            if(m.tipo === "caixa") abrirCaixa(m.x, m.y);
+            else if(m.tipo === "token"){
+                tokensColetadas++;
+                criarParticulas(m.x + m.w/2, m.y + m.h/2, "#e91e63", 10);
+            }
+            else if(m.tipo === "transform") coletarTransform(m.x, m.y);
+            else coletarMoeda(m);
+        }
+    });
+    moedas = moedas.filter(m => !m.coletada && m.x + m.w > -50);
+    
+    pontos += Math.floor(velocidadeJogo * 0.1);
+    
+    atualizarParticulas();
+    if(screenShake > 0) screenShake--;
+    
+    atualizarHUD();
+}
+
+function draw(){
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, "#050814");
+    grad.addColorStop(0.5, "#1a0f3a");
+    grad.addColorStop(1, "#0a0520");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.save();
+    if(screenShake > 0){
+        ctx.translate((Math.random()-0.5)*screenShake, (Math.random()-0.5)*screenShake);
+    }
+    
+    estrelas.forEach(e => {
+        e.x -= e.speed * (estado === "jogo" ? velocidadeJogo : 1) * 0.2;
+        if(e.x < 0) e.x = canvas.width;
+        e.brightness = 0.5 + Math.sin(frameCount * 0.05 + e.y) * 0.3;
+        ctx.fillStyle = e.cor;
+        ctx.globalAlpha = e.brightness;
+        ctx.fillRect(e.x, e.y, e.size, e.size);
+    });
+    ctx.globalAlpha = 1;
+    
+    planetas.forEach(p => {
+        p.x -= p.speed * (estado === "jogo" ? velocidadeJogo : 1);
+        if(p.x + p.size < 0){
+            p.x = canvas.width + p.size;
+            p.y = Math.random() * canvas.height * 0.6;
+        }
+        const g = ctx.createRadialGradient(p.x - p.size/3, p.y - p.size/3, 0, p.x, p.y, p.size);
+        g.addColorStop(0, p.cor1);
+        g.addColorStop(1, p.cor2);
+        ctx.fillStyle = g;
+        ctx.globalAlpha = 0.4;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+    });
+    
+    if(estado === "menu") { ctx.restore(); return; }
+    
+    moedas.forEach(m => m.desenhar());
+    obstaculos.forEach(o => o.desenhar());
+    if(player) player.desenhar();
+    
+    particulas.forEach(p => {
+        ctx.globalAlpha = p.life / CONFIG.PARTICLE_LIFE;
+        ctx.fillStyle = p.cor;
+        ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+    });
+    ctx.globalAlpha = 1;
+    
+    ctx.restore();
+}
+
+function loop(){
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+
+// ============================================
+// INIT
+// ============================================
+updateHubStats();
+renderMissions();
+showScreen("screen-hub");
+loop();
+</script>
+</body>
+</html>
